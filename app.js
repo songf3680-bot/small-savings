@@ -343,16 +343,18 @@ function start() {
     }
     const group = kind.value;
     const expense = group === "expenses";
-    const entry = { amount: cents, note: note.value.trim(), date: entryDate.value, createdAt: new Date().toISOString() };
-    if (expense) {
-      entry.category = category.value;
-      if (data.accounts[payment.value]) entry.account = payment.value;
-    } else if (data.accounts[depositAccount.value]) {
-      entry.account = depositAccount.value;
+    const account = expense ? payment.value : depositAccount.value;
+    if (!account) {
+      showMessage(error, accountIds.some(id => data.accounts[id])
+        ? "先选一下" + (expense ? "付款" : "存入") + "账户。"
+        : "先点「更新余额」登记现金或银行卡，再记账。");
+      return;
     }
+    const entry = { amount: cents, note: note.value.trim(), date: entryDate.value, createdAt: new Date().toISOString(), account };
+    if (expense) entry.category = category.value;
     const checkpoint = data.accounts[entry.account];
     const previous = checkpoint && !countsTowardBalance(entry, checkpoint);
-    const destination = expense || !entry.account ? "" : " 到" + accountNames[entry.account];
+    const destination = expense ? "" : " 到" + accountNames[entry.account];
     const message = (expense ? "已记下支出 " : "已存入 ") + money(cents) + destination + (previous ? "（早于余额更新）" : "");
     if (apply(() => {
       const current = load();

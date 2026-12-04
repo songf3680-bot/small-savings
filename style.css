@@ -51,12 +51,12 @@ h2 { font-size: 19px; font-weight: 750; letter-spacing: -.025em; }
 .tile { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto; border-radius: 10px; font: 700 22px/1 system-ui, sans-serif; background: #e9f0e5; color: #3c6447; }
 .plus-icon { font-size: 20px; }
 .history-icon { font-size: 24px; }
-.vault-goal { margin-top: 17px; padding-top: 17px; border-top: 1px solid var(--edge); }
-.vault-goal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.vault-goal .button { min-height: 32px; padding: 4px 10px; font-size: 12px; }
-.vault-goal .balance { margin-top: 4px; }
+.vault-goal { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--edge); }
+.vault-goal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }
+.vault-goal .button { flex: 0 0 auto; margin-left: auto; min-height: 32px; padding: 4px 12px; font-size: 12px; }
+.vault-goal .balance { margin-top: 6px; }
 .vault-goal progress { margin-block: 14px 8px; }
-.goal-name { font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.goal-name { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
 .goal-name span { margin-right: 6px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .goal-name b { font-weight: inherit; }
 .balance { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 7px; color: var(--muted); font-variant-numeric: tabular-nums; }

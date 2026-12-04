@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7f1">
   <title>我的小金库 · 日常账本</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261205a">
+  <script src="app.js?v=20261205a" defer></script>
 </head>
 <body>
   <header class="top" id="top">
@@ -90,14 +90,14 @@
           </div>
           <label id="account-field">付款账户
             <select id="payment-account">
-              <option value="">不关联账户（不扣余额）</option>
+              <option value="">选择账户</option>
               <option value="cash" disabled>现金（先设置余额）</option>
               <option value="bank" disabled>银行卡（先设置余额）</option>
             </select>
           </label>
           <label id="deposit-account-field" hidden>存入账户
             <select id="deposit-account">
-              <option value="">不关联账户（不加余额）</option>
+              <option value="">选择账户</option>
               <option value="cash" disabled>现金（先设置余额）</option>
               <option value="bank" disabled>银行卡（先设置余额）</option>
             </select>
@@ -169,7 +169,7 @@
       <input id="current-cash" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
       <label for="current-bank">银行卡（元）</label>
       <input id="current-bank" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
-      <p class="account-help">此后记支出时，选付款账户就会扣减余额；存钱时选存入账户，这笔钱会加进对应余额。补记已算在当前余额里的收支，可以选「不关联账户」。</p>
+      <p class="account-help">此后记支出时，选付款账户就会扣减余额；存钱时选存入账户，这笔钱会加进对应余额。</p>
       <p class="form-error" id="accounts-error" role="alert" hidden></p>
       <button class="button primary submit" type="submit">保存余额</button>
     </form>
