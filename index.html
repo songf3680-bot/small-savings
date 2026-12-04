@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f1">
+  <title>我的小金库 · 日常账本</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i></span>小金库</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <h1 id="main-title">我的<span>小金库</span></h1>
+        <p>随手记下日常开销，也看得见攒钱的进度。</p>
+        <a class="button primary" href="#deposit">记一笔开销 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="sparkle sparkle-left">✧</span>
+        <span class="sparkle sparkle-right">✦</span>
+        <img src="savings-jar.png" alt="" width="780" height="583">
+      </div>
+    </section>
+
+    <section class="card accounts" aria-labelledby="accounts-heading">
+      <div class="card-head">
+        <div class="heading"><span class="tile" aria-hidden="true">¥</span><h2 id="accounts-heading">我的账户</h2></div>
+        <button class="button subtle" id="edit-accounts" type="button">更新余额</button>
+      </div>
+      <dl class="account-balances">
+        <div><dt>现金</dt><dd id="balance-cash">未设置</dd></div>
+        <div><dt>银行卡</dt><dd id="balance-bank">未设置</dd></div>
+        <div><dt id="balance-total-label">余额合计</dt><dd id="balance-total">—</dd></div>
+      </dl>
+    </section>
+
+    <div class="dashboard">
+      <section class="card overview" aria-labelledby="month-heading">
+        <div class="card-head">
+          <div class="heading"><span class="tile spending-icon" aria-hidden="true">¥</span><h2 id="month-heading">本月支出</h2></div>
+          <span class="record-count month-label" id="month-label"></span>
+        </div>
+        <p class="balance month-balance"><strong id="month-total">¥0.00</strong><span id="month-count">共 0 笔</span></p>
+        <div class="breakdown">
+          <h3>按分类</h3>
+          <p class="empty" id="month-empty">本月还没有支出记录。</p>
+          <ul id="categories" class="categories" aria-label="本月支出分类"></ul>
+        </div>
+      </section>
+      <section class="card deposit" id="deposit" aria-labelledby="deposit-heading">
+        <div class="heading"><span class="tile plus-icon" aria-hidden="true">＋</span><h2 id="deposit-heading">记一笔</h2></div>
+        <form id="deposit-form">
+          <fieldset class="entry-types">
+            <legend class="sr-only">记账类型</legend>
+            <label><input type="radio" name="kind" value="expenses" checked><span>日常支出</span></label>
+            <label><input type="radio" name="kind" value="deposits"><span>存入储蓄</span></label>
+          </fieldset>
+          <label for="amount">金额（元）</label>
+          <div class="currency-input"><span aria-hidden="true">¥</span><input id="amount" name="amount" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入大于 0 的金额，最多两位小数" required placeholder="0.00"></div>
+          <div class="quick" aria-label="快速选择金额">
+            <button type="button" data-amount="10">¥10</button>
+            <button type="button" data-amount="20">¥20</button>
+            <button type="button" data-amount="50">¥50</button>
+          </div>
+          <div class="entry-details">
+            <label>日期<input type="date" id="entry-date" required></label>
+            <label id="category-field">分类
+              <select id="category" required>
+                <option>餐饮</option><option>交通</option><option>学习</option>
+                <option>购物</option><option>娱乐</option><option>日用品</option><option>其他</option>
+              </select>
+            </label>
+          </div>
+          <label id="account-field">付款账户
+            <select id="payment-account">
+              <option value="">不关联账户</option>
+              <option value="cash" disabled>现金（先设置余额）</option>
+              <option value="bank" disabled>银行卡（先设置余额）</option>
+            </select>
+          </label>
+          <label for="note" class="sr-only">备注（选填）</label>
+          <input id="note" name="note" maxlength="40" placeholder="备注（选填），例如：早餐">
+          <button class="button primary submit" id="entry-submit" type="submit">记下支出</button>
+          <p class="form-error" id="deposit-error" role="alert" hidden></p>
+          <p class="entry-feedback" id="entry-feedback" hidden></p>
+        </form>
+      </section>
+
+      <section class="card history" id="history" aria-labelledby="history-heading">
+        <div class="card-head">
+          <div class="heading"><span class="tile history-icon" aria-hidden="true">≡</span><h2 id="history-heading" tabindex="-1">账单明细</h2></div>
+          <label class="sr-only" for="history-filter">账单类型</label>
+          <select id="history-filter">
+            <option value="all">全部</option>
+            <option value="expenses">日常支出</option>
+            <option value="deposits">存入储蓄</option>
+          </select>
+        </div>
+        <p class="record-count history-count" id="record-count">共 0 笔</p>
+        <p class="empty" id="empty">这里还没有账单。</p>
+        <p class="form-error" id="history-error" role="alert" hidden></p>
+        <ul class="records" id="records" aria-label="账单记录"></ul>
+      </section>
+
+      <aside class="sidebar" aria-label="储蓄与省钱">
+        <section class="card goal" id="goal" aria-labelledby="goal-heading">
+          <div class="card-head">
+            <div class="heading"><span class="tile target-icon" aria-hidden="true">◎</span><h2 id="goal-heading">储蓄目标</h2></div>
+            <button class="button subtle" id="edit-goal" type="button">编辑目标</button>
+          </div>
+          <div class="goal-body">
+            <p class="goal-name" id="goal-name">我的小目标</p>
+            <p class="balance"><strong id="saved">¥0.00</strong><span> / <span id="target">¥1,000.00</span></span></p>
+            <progress id="progress" max="100" value="0" aria-label="储蓄目标完成度"></progress>
+            <div class="progress-caption"><span id="remaining">距离目标还差 ¥1,000.00</span><strong id="percent">0%</strong></div>
+          </div>
+        </section>
+
+        <section class="card tips" id="tips" aria-labelledby="tips-heading">
+          <div class="heading"><span class="tile tips-icon" aria-hidden="true">✧</span><h2 id="tips-heading">省钱锦囊</h2></div>
+          <div class="tip">
+            <h3>把想买的东西先放一天</h3>
+            <p>遇到计划外的东西，先写进愿望清单。第二天还想要，再看看它值不值得用掉这笔钱。</p>
+          </div>
+          <button class="text-button" id="next-tip" type="button">换一条 <span aria-hidden="true">↻</span></button>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="wrap footer">
+    <span id="storage-note">余额和记录保存在当前浏览器</span>
+    <div class="backup-actions">
+      <button class="button subtle" id="export-backup" type="button">导出备份</button>
+      <button class="button subtle" id="import-backup" type="button">导入备份</button>
+      <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      <p id="backup-error" class="form-error" role="alert" hidden></p>
+    </div>
+  </footer>
+  <p class="sr-only" id="status" role="status"></p>
+
+  <dialog id="goal-dialog" aria-labelledby="dialog-title">
+    <form id="goal-form">
+      <div class="card-head"><h2 id="dialog-title">编辑储蓄目标</h2><button class="icon-button" type="button" id="close-dialog" aria-label="关闭">×</button></div>
+      <label for="name">目标名称</label>
+      <input name="name" id="name" maxlength="24" required>
+      <label for="goal-amount">目标金额（元）</label>
+      <input name="target" id="goal-amount" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入大于 0 的金额，最多两位小数" required>
+      <p class="form-error" id="goal-error" role="alert" hidden></p>
+      <button class="button primary submit" type="submit">保存目标</button>
+    </form>
+  </dialog>
+  <dialog id="accounts-dialog" aria-labelledby="accounts-dialog-title">
+    <form id="accounts-form">
+      <div class="card-head"><h2 id="accounts-dialog-title">更新当前余额</h2><button class="icon-button" id="close-accounts" type="button" aria-label="关闭">×</button></div>
+      <p class="account-help">填写你现在手上的金额。只更新一项时，另一项留空就行。</p>
+      <label for="current-cash">现金（元）</label>
+      <input id="current-cash" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
+      <label for="current-bank">银行卡（元）</label>
+      <input id="current-bank" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
+      <p class="account-help">此后记支出时，选付款账户就会扣减余额。补记已算在当前余额里的开销，可以选「不关联账户」。</p>
+      <p class="form-error" id="accounts-error" role="alert" hidden></p>
+      <button class="button primary submit" type="submit">保存余额</button>
+    </form>
+  </dialog>
+</body>
+</html>
