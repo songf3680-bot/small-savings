@@ -85,6 +85,13 @@
               <option value="bank" disabled>银行卡（先设置余额）</option>
             </select>
           </label>
+          <label id="deposit-account-field" hidden>存入账户
+            <select id="deposit-account">
+              <option value="">暂不关联账户</option>
+              <option value="cash" disabled>现金（先设置余额）</option>
+              <option value="bank" disabled>银行卡（先设置余额）</option>
+            </select>
+          </label>
           <label for="note" class="sr-only">备注（选填）</label>
           <input id="note" name="note" maxlength="40" placeholder="备注（选填），例如：早餐">
           <button class="button primary submit" id="entry-submit" type="submit">记下支出</button>
@@ -118,6 +125,7 @@
           <div class="goal-body">
             <p class="goal-name" id="goal-name">我的小目标</p>
             <p class="balance"><strong id="saved">¥0.00</strong><span> / <span id="target">¥1,000.00</span></span></p>
+            <p class="goal-note" id="saved-source">已计入账户余额</p>
             <progress id="progress" max="100" value="0" aria-label="储蓄目标完成度"></progress>
             <div class="progress-caption"><span id="remaining">距离目标还差 ¥1,000.00</span><strong id="percent">0%</strong></div>
           </div>
@@ -165,7 +173,7 @@
       <input id="current-cash" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
       <label for="current-bank">银行卡（元）</label>
       <input id="current-bank" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
-      <p class="account-help">此后记支出时，选付款账户就会扣减余额。补记已算在当前余额里的开销，可以选「不关联账户」。</p>
+      <p class="account-help">此后记支出时，选付款账户就会扣减余额；存钱时选存入账户，这笔钱会加进对应余额。补记已算在当前余额里的收支，可以选「不关联账户」。</p>
       <p class="form-error" id="accounts-error" role="alert" hidden></p>
       <button class="button primary submit" type="submit">保存余额</button>
     </form>

@@ -1,16 +1,15 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { toCents, totals, monthlySpending, isCalendarDay, localDay, accountBalance } = require("./app.js");
+const { toCents, totals, monthlySpending, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved } = require("./app.js");
 
 assert.deepEqual(["0", "0.01", "10.2", "01.09", "9999999.99", "1e3", "-3", "4.005", "10000000"]
   .map(toCents), [null, 1, 1020, 109, 999999999, null, null, null, null]);
 
-const deposits = [{ amount: toCents("0.10") }, { amount: toCents("0.20") }];
-assert.deepEqual(totals(deposits, 31), { saved: 30, remaining: 1, percent: 96 });
-assert.deepEqual(totals(deposits, 30), { saved: 30, remaining: 0, percent: 100 });
-assert.deepEqual(totals(deposits, 29), { saved: 30, remaining: 0, percent: 100 });
-assert.deepEqual(totals(deposits.slice(1), 30), { saved: 20, remaining: 10, percent: 66 });
+assert.deepEqual(totals(30, 31), { saved: 30, remaining: 1, percent: 96 });
+assert.deepEqual(totals(30, 30), { saved: 30, remaining: 0, percent: 100 });
+assert.deepEqual(totals(30, 29), { saved: 30, remaining: 0, percent: 100 });
+assert.deepEqual(totals(20, 30), { saved: 20, remaining: 10, percent: 66 });
 
 assert.equal(isCalendarDay("2028-02-29"), true);
 assert.equal(isCalendarDay("2026-02-29"), false);
@@ -36,9 +35,23 @@ const accountExpenses = [
   { account: "bank", amount: 240, date: "2026-12-04", createdAt: "2026-12-05T02:05:00.000Z" },
   { account: "cash", amount: 300, date: "2026-12-05", createdAt: "2026-12-05T02:10:00.000Z" },
 ];
-assert.equal(accountBalance(undefined, accountExpenses, "bank"), null);
-assert.equal(accountBalance(checkpoint, accountExpenses, "bank"), 8800);
-assert.equal(accountBalance(checkpoint, accountExpenses, "cash"), 9700);
-assert.equal(accountBalance(checkpoint, accountExpenses.slice(1), "bank"), 10000);
+const accountDeposits = [
+  { account: "bank", amount: 1000, date: "2026-12-05", createdAt: "2026-12-05T02:00:00.000Z" },
+  { account: "bank", amount: 700, date: "2026-12-05", createdAt: "2026-12-05T00:55:00.000Z" },
+  { account: "bank", amount: 950, date: "2026-12-04", createdAt: "2026-12-05T02:05:00.000Z" },
+  { amount: 500, date: "2026-12-05", createdAt: "2026-12-05T02:00:00.000Z" },
+];
+assert.equal(accountBalance(undefined, accountDeposits, accountExpenses, "bank"), null);
+assert.equal(accountBalance(checkpoint, accountDeposits, accountExpenses, "bank"), 9800);
+assert.equal(accountBalance(checkpoint, accountDeposits, accountExpenses, "cash"), 9700);
+assert.equal(accountBalance(checkpoint, [], [], "bank"), 10000);
+assert.deepEqual(accountSummary({ bank: checkpoint }, accountDeposits, accountExpenses, ["cash", "bank"]), {
+  total: 9800, known: 1, names: ["bank"],
+});
+assert.deepEqual(accountSummary({}, accountDeposits, accountExpenses, ["cash", "bank"]), {
+  total: 0, known: 0, names: [],
+});
+assert.equal(goalSaved(accountDeposits, { known: 1, total: 9800, names: ["bank"] }), 9800);
+assert.equal(goalSaved(accountDeposits, { known: 0, total: 0, names: [] }), 3150);
 
-console.log("金额、储蓄进度、月度支出和账户余额检查通过");
+console.log("金额、储蓄进度、月度支出、账户余额与存入账户检查通过");

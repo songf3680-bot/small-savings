@@ -10,8 +10,7 @@ function toCents(value, allowZero = false) {
   return cents || (allowZero ? 0 : null);
 }
 
-function totals(deposits, target) {
-  const saved = deposits.reduce((sum, deposit) => sum + deposit.amount, 0);
+function totals(saved, target) {
   return {
     saved,
     remaining: Math.max(0, target - saved),
@@ -56,14 +55,35 @@ function countsTowardBalance(entry, checkpoint) {
   return entry.date >= checkpoint.day && entry.createdAt > checkpoint.since;
 }
 
-function accountBalance(checkpoint, expenses, account) {
+function accountBalance(checkpoint, deposits, expenses, account) {
   if (!checkpoint) return null;
-  return expenses.reduce((balance, entry) =>
-    entry.account === account && countsTowardBalance(entry, checkpoint) ? balance - entry.amount : balance,
-  checkpoint.amount);
+  const later = entry => entry.account === account && countsTowardBalance(entry, checkpoint);
+  const spent = expenses.reduce((balance, entry) =>
+    later(entry) ? balance - entry.amount : balance, checkpoint.amount);
+  return deposits.reduce((balance, entry) => later(entry) ? balance + entry.amount : balance, spent);
 }
 
-if (typeof module !== "undefined") module.exports = { toCents, totals, monthlySpending, isCalendarDay, localDay, accountBalance };
+function accountSummary(checkpoints, deposits, expenses, ids) {
+  let total = 0;
+  let known = 0;
+  const names = [];
+  for (const id of ids) {
+    const balance = accountBalance(checkpoints[id], deposits, expenses, id);
+    if (balance === null) continue;
+    total += balance;
+    known++;
+    names.push(id);
+  }
+  return { total, known, names };
+}
+
+function goalSaved(deposits, summary) {
+  return summary.known ? summary.total : deposits.reduce((sum, deposit) => sum + deposit.amount, 0);
+}
+
+if (typeof module !== "undefined") module.exports = {
+  toCents, totals, monthlySpending, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved,
+};
 if (typeof document !== "undefined") start();
 
 function start() {
@@ -82,6 +102,7 @@ function start() {
   const category = byId("category");
   const categories = Array.from(category.options, option => option.value);
   const payment = byId("payment-account");
+  const depositAccount = byId("deposit-account");
   const accountsDialog = byId("accounts-dialog");
   const accountIds = Object.keys(accountNames);
   const filter = byId("history-filter");
@@ -100,7 +121,8 @@ function start() {
   function validateLedger(value) {
     const { deposits, expenses = [], accounts = {} } = value ?? {};
     if (typeof value?.name !== "string" || !Number.isInteger(value.target) ||
-        value.target < 1 || value.target > maxCents || !Array.isArray(deposits) || !deposits.every(isEntry) ||
+        value.target < 1 || value.target > maxCents || !Array.isArray(deposits) || !deposits.every(entry =>
+          isEntry(entry) && (entry.account === undefined || Object.hasOwn(accountNames, entry.account))) ||
         !Array.isArray(expenses) || !expenses.every(entry =>
           isEntry(entry) && isCalendarDay(entry.date) && categories.includes(entry.category) &&
           (entry.account === undefined || Object.hasOwn(accountNames, entry.account))) ||
@@ -149,13 +171,17 @@ function start() {
   }
 
   function render() {
-    const { saved, remaining, percent } = totals(data.deposits, data.target);
+    const summary = accountSummary(data.accounts, data.deposits, data.expenses, accountIds);
+    const { saved, remaining, percent } = totals(goalSaved(data.deposits, summary), data.target);
     byId("goal-name").textContent = data.name;
     byId("saved").textContent = money(saved);
     byId("target").textContent = money(data.target);
     byId("progress").value = percent;
     byId("percent").textContent = percent + "%";
     byId("remaining").textContent = remaining ? "距离目标还差 " + money(remaining) : "目标已达成！";
+    byId("saved-source").textContent = summary.known
+      ? "已计入" + summary.names.map(id => accountNames[id]).join("、") + "余额"
+      : "还没登记账户余额，先按存入记录计算";
 
     renderAccounts();
     renderMonth();
@@ -165,15 +191,18 @@ function start() {
   function renderAccounts() {
     const known = [];
     for (const id of accountIds) {
-      const balance = accountBalance(data.accounts[id], data.expenses, id);
-      const option = payment.querySelector('option[value="' + id + '"]');
+      const balance = accountBalance(data.accounts[id], data.deposits, data.expenses, id);
       const unset = balance === null;
-      option.disabled = unset;
-      option.textContent = accountNames[id] + (unset ? "（先设置余额）" : "");
+      for (const select of [payment, depositAccount]) {
+        const option = select.querySelector('option[value="' + id + '"]');
+        option.disabled = unset;
+        option.textContent = accountNames[id] + (unset ? "（先设置余额）" : "");
+      }
       byId("balance-" + id).textContent = unset ? "未设置" : money(balance);
       if (!unset) known.push(balance);
     }
     if (payment.selectedOptions[0]?.disabled) payment.value = "";
+    if (depositAccount.selectedOptions[0]?.disabled) depositAccount.value = "";
     byId("balance-total-label").textContent = known.length === 1 ? "已设账户合计" : "余额合计";
     byId("balance-total").textContent = known.length ? money(known.reduce((sum, value) => sum + value, 0)) : "—";
   }
@@ -246,12 +275,25 @@ function start() {
     records.replaceChildren(rows);
   }
 
+  function pickDepositAccount() {
+    if (depositAccount.value) return;
+    for (const option of depositAccount.options) {
+      if (option.value && !option.disabled) {
+        depositAccount.value = option.value;
+        return;
+      }
+    }
+  }
+
   function updateEntryType() {
     const expense = kind.value === "expenses";
     byId("category-field").hidden = !expense;
     category.disabled = !expense;
     byId("account-field").hidden = !expense;
     payment.disabled = !expense;
+    byId("deposit-account-field").hidden = expense;
+    depositAccount.disabled = expense;
+    if (!expense) pickDepositAccount();
     note.placeholder = expense ? "备注（选填），例如：早餐" : "备注（选填），例如：零花钱";
     byId("entry-submit").textContent = expense ? "记下支出" : "存入储蓄";
     showMessage(byId("deposit-error"));
@@ -298,10 +340,13 @@ function start() {
     if (expense) {
       entry.category = category.value;
       if (data.accounts[payment.value]) entry.account = payment.value;
+    } else if (data.accounts[depositAccount.value]) {
+      entry.account = depositAccount.value;
     }
     const checkpoint = data.accounts[entry.account];
     const previous = checkpoint && !countsTowardBalance(entry, checkpoint);
-    const message = (expense ? "已记下支出 " : "已存入 ") + money(cents) + (previous ? "（早于余额更新）" : "");
+    const destination = expense || !entry.account ? "" : " 到" + accountNames[entry.account];
+    const message = (expense ? "已记下支出 " : "已存入 ") + money(cents) + destination + (previous ? "（早于余额更新）" : "");
     if (apply(() => {
       const current = load();
       return { ...current, [group]: [entry, ...current[group]] };
@@ -320,7 +365,7 @@ function start() {
   byId("edit-accounts").addEventListener("click", () => {
     for (const id of accountIds) {
       const input = byId("current-" + id);
-      const balance = accountBalance(data.accounts[id], data.expenses, id);
+      const balance = accountBalance(data.accounts[id], data.deposits, data.expenses, id);
       input.value = "";
       input.placeholder = balance === null ? "输入当前余额" : "账本余额 " + money(balance);
     }
