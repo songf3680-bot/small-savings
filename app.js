@@ -179,9 +179,11 @@ function start() {
     byId("progress").value = percent;
     byId("percent").textContent = percent + "%";
     byId("remaining").textContent = remaining ? "距离目标还差 " + money(remaining) : "目标已达成！";
-    byId("saved-source").textContent = summary.known
-      ? "已计入" + summary.names.map(id => accountNames[id]).join("、") + "余额"
-      : "还没登记账户余额，先按存入记录计算";
+    byId("saved-source").textContent = !summary.known
+      ? "还没登记账户余额，先按存入记录计算"
+      : summary.known === accountIds.length
+        ? "余额合计就是已存，记支出和存钱都会同步更新"
+        : "已计入" + summary.names.map(id => accountNames[id]).join("、") + "余额";
 
     renderAccounts();
     renderMonth();
@@ -203,6 +205,8 @@ function start() {
     }
     if (payment.selectedOptions[0]?.disabled) payment.value = "";
     if (depositAccount.selectedOptions[0]?.disabled) depositAccount.value = "";
+    pickAccount(payment);
+    pickAccount(depositAccount);
     byId("balance-total-label").textContent = known.length === 1 ? "已设账户合计" : "余额合计";
     byId("balance-total").textContent = known.length ? money(known.reduce((sum, value) => sum + value, 0)) : "—";
   }
@@ -275,11 +279,11 @@ function start() {
     records.replaceChildren(rows);
   }
 
-  function pickDepositAccount() {
-    if (depositAccount.value) return;
-    for (const option of depositAccount.options) {
+  function pickAccount(select) {
+    if (select.value || select.dataset.chosen === "1") return;
+    for (const option of select.options) {
       if (option.value && !option.disabled) {
-        depositAccount.value = option.value;
+        select.value = option.value;
         return;
       }
     }
@@ -293,7 +297,7 @@ function start() {
     payment.disabled = !expense;
     byId("deposit-account-field").hidden = expense;
     depositAccount.disabled = expense;
-    if (!expense) pickDepositAccount();
+    if (!expense) pickAccount(depositAccount);
     note.placeholder = expense ? "备注（选填），例如：早餐" : "备注（选填），例如：零花钱";
     byId("entry-submit").textContent = expense ? "记下支出" : "存入储蓄";
     showMessage(byId("deposit-error"));
@@ -304,6 +308,9 @@ function start() {
   filter.addEventListener("change", renderRecords);
   amount.addEventListener("input", () => showMessage(feedback));
   for (const input of kind) input.addEventListener("change", updateEntryType);
+  for (const select of [payment, depositAccount]) {
+    select.addEventListener("change", () => { select.dataset.chosen = "1"; });
+  }
   document.querySelector(".hero a").addEventListener("click", () => {
     kind.value = "expenses";
     updateEntryType();

@@ -29,9 +29,9 @@
       </div>
     </section>
 
-    <section class="card accounts" aria-labelledby="accounts-heading">
+    <section class="card vault" aria-labelledby="accounts-heading">
       <div class="card-head">
-        <div class="heading"><span class="tile" aria-hidden="true">¥</span><h2 id="accounts-heading">我的账户</h2></div>
+        <div class="heading"><span class="tile" aria-hidden="true">¥</span><h2 id="accounts-heading">我的小金库</h2></div>
         <button class="button subtle" id="edit-accounts" type="button">更新余额</button>
       </div>
       <dl class="account-balances">
@@ -39,6 +39,16 @@
         <div><dt>银行卡</dt><dd id="balance-bank">未设置</dd></div>
         <div><dt id="balance-total-label">余额合计</dt><dd id="balance-total">—</dd></div>
       </dl>
+      <div class="vault-goal">
+        <div class="vault-goal-head">
+          <p class="goal-name"><span>储蓄目标</span><b id="goal-name">我的小目标</b></p>
+          <button class="button subtle" id="edit-goal" type="button">编辑目标</button>
+        </div>
+        <p class="balance"><strong id="saved">¥0.00</strong><span> / <span id="target">¥1,000.00</span></span></p>
+        <p class="goal-note" id="saved-source">余额合计就是已存，记支出和存钱都会同步更新</p>
+        <progress id="progress" max="100" value="0" aria-label="储蓄目标完成度"></progress>
+        <div class="progress-caption"><span id="remaining">距离目标还差 ¥1,000.00</span><strong id="percent">0%</strong></div>
+      </div>
     </section>
 
     <div class="dashboard">
@@ -80,14 +90,14 @@
           </div>
           <label id="account-field">付款账户
             <select id="payment-account">
-              <option value="">不关联账户</option>
+              <option value="">不关联账户（不扣余额）</option>
               <option value="cash" disabled>现金（先设置余额）</option>
               <option value="bank" disabled>银行卡（先设置余额）</option>
             </select>
           </label>
           <label id="deposit-account-field" hidden>存入账户
             <select id="deposit-account">
-              <option value="">暂不关联账户</option>
+              <option value="">不关联账户（不加余额）</option>
               <option value="cash" disabled>现金（先设置余额）</option>
               <option value="bank" disabled>银行卡（先设置余额）</option>
             </select>
@@ -116,21 +126,7 @@
         <ul class="records" id="records" aria-label="账单记录"></ul>
       </section>
 
-      <aside class="sidebar" aria-label="储蓄与省钱">
-        <section class="card goal" id="goal" aria-labelledby="goal-heading">
-          <div class="card-head">
-            <div class="heading"><span class="tile target-icon" aria-hidden="true">◎</span><h2 id="goal-heading">储蓄目标</h2></div>
-            <button class="button subtle" id="edit-goal" type="button">编辑目标</button>
-          </div>
-          <div class="goal-body">
-            <p class="goal-name" id="goal-name">我的小目标</p>
-            <p class="balance"><strong id="saved">¥0.00</strong><span> / <span id="target">¥1,000.00</span></span></p>
-            <p class="goal-note" id="saved-source">已计入账户余额</p>
-            <progress id="progress" max="100" value="0" aria-label="储蓄目标完成度"></progress>
-            <div class="progress-caption"><span id="remaining">距离目标还差 ¥1,000.00</span><strong id="percent">0%</strong></div>
-          </div>
-        </section>
-
+      <aside class="sidebar" aria-label="省钱锦囊">
         <section class="card tips" id="tips" aria-labelledby="tips-heading">
           <div class="heading"><span class="tile tips-icon" aria-hidden="true">✧</span><h2 id="tips-heading">省钱锦囊</h2></div>
           <div class="tip">
