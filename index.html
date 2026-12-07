@@ -49,9 +49,9 @@
       }, { once: true });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=20261207e">
+  <link rel="stylesheet" href="style.css?v=20261207g">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="app.js?v=20261207f" defer></script>
+  <script src="app.js?v=20261207g" defer></script>
 </head>
 <body>
   <header class="top" id="top">
@@ -107,12 +107,30 @@
     <div class="dashboard">
       <section class="card overview" aria-labelledby="month-heading">
         <div class="card-head">
-          <div class="heading"><span class="tile spending-icon" aria-hidden="true">¥</span><h2 id="month-heading">本月支出</h2></div>
+          <div class="heading"><span class="tile month-icon" aria-hidden="true">¥</span><h2 id="month-heading">本月收支</h2></div>
           <span class="record-count month-label" id="month-label"></span>
         </div>
-        <p class="balance month-balance"><strong id="month-total">¥0.00</strong><span id="month-count">共 0 笔</span></p>
+        <dl class="month-flow">
+          <div class="month-income">
+            <dt>收入</dt>
+            <dd>
+              <strong id="month-income">¥0.00</strong>
+              <progress id="month-income-bar" max="1" value="0" aria-hidden="true"></progress>
+              <span id="month-income-count">0 笔</span>
+            </dd>
+          </div>
+          <div class="month-spending">
+            <dt>支出</dt>
+            <dd>
+              <strong id="month-spending">¥0.00</strong>
+              <progress id="month-spending-bar" max="1" value="0" aria-hidden="true"></progress>
+              <span id="month-spending-count">0 笔</span>
+            </dd>
+          </div>
+        </dl>
+        <p class="month-net"><span>本月结余</span><strong id="month-net">¥0.00</strong></p>
         <div class="breakdown">
-          <h3>按分类</h3>
+          <h3>支出分类</h3>
           <p class="empty" id="month-empty">本月还没有支出记录。</p>
           <ul id="categories" class="categories" aria-label="本月支出分类"></ul>
         </div>
@@ -123,7 +141,7 @@
           <fieldset class="entry-types">
             <legend class="sr-only">记账类型</legend>
             <label><input type="radio" name="kind" value="expenses" checked><span>日常支出</span></label>
-            <label><input type="radio" name="kind" value="deposits"><span>存入储蓄</span></label>
+            <label><input type="radio" name="kind" value="deposits"><span>收入 / 存入</span></label>
           </fieldset>
           <label for="amount">金额（元）</label>
           <div class="currency-input"><span aria-hidden="true">¥</span><input id="amount" name="amount" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入大于 0 的金额，最多两位小数" required placeholder="0.00"></div>
@@ -170,7 +188,7 @@
           <select id="history-filter">
             <option value="all">全部</option>
             <option value="expenses">日常支出</option>
-            <option value="deposits">存入储蓄</option>
+            <option value="deposits">收入 / 存入</option>
           </select>
         </div>
         <p class="record-count history-count" id="record-count">共 0 笔</p>
@@ -222,7 +240,7 @@
       <input id="current-cash" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
       <label for="current-bank">银行卡（元）</label>
       <input id="current-bank" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">
-      <p class="account-help">此后记支出时，选付款账户就会扣减余额；存钱时选存入账户，这笔钱会加进对应余额。</p>
+      <p class="account-help">记支出会扣减付款账户的余额，记收入会增加存入账户的余额。</p>
       <p class="form-error" id="accounts-error" role="alert" hidden></p>
       <button class="button primary submit" type="submit">保存余额</button>
     </form>

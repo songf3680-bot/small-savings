@@ -4,6 +4,7 @@
   --ink: #20362a;
   --muted: #59675c;
   --green: #315940;
+  --expense: #945138;
   --edge: #e4e7dd;
   --surface: #fffefa;
   --field: #fff;
@@ -140,10 +141,18 @@ dialog label, dialog .submit { margin-top: 6px; }
 }
 
 /* Ledger */
-.spending-icon { background: #f4e8d1; color: #806124; }
+.month-icon { background: #f4e8d1; color: #806124; }
 .month-label { padding: 5px 9px; border-radius: 7px; background: #f2f3e9; }
-.month-balance { margin-block: 20px 22px; align-items: baseline; gap: 12px; }
-.month-balance > span { font-size: 13px; }
+.month-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0; }
+.month-flow dt { font-size: 14px; font-weight: 700; }
+.month-flow dd { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.month-flow strong { display: block; font-size: clamp(18px, 5vw, 30px); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.month-income strong { color: var(--green); }
+.month-spending strong, .month-net .deficit { color: var(--expense); }
+.month-flow progress { height: 7px; margin: 8px 0 5px; }
+.month-spending progress { --progress-fill: var(--spending-fill); }
+.month-net { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 13px 0 16px; padding: 9px 0 0; border-top: 1px solid var(--edge); color: var(--muted); font-size: 13px; }
+.month-net strong { color: var(--ink); font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 .breakdown { padding-top: 17px; border-top: 1px solid var(--edge); }
 .breakdown h3 { font-size: 14px; }
 .categories { display: grid; gap: 11px; padding: 0; margin: 14px 0 0; list-style: none; }
@@ -165,7 +174,7 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
 #history-filter { width: auto; font-size: 13px; }
 .history-count { margin-top: 12px; }
 .record-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
-.record .expense { color: #945138; }
+.record .expense { color: var(--expense); }
 .sidebar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .sidebar .balance strong { font-size: clamp(31px, 4.3vw, 45px); }
 
@@ -194,6 +203,7 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
   --ink: #f2f2f2;
   --muted: #bdbdbd;
   --green: #a8d5ae;
+  --expense: #f4b095;
   --edge: #353535;
   --surface: var(--paper);
   --field: var(--paper);
@@ -234,10 +244,9 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
 :where([data-theme="dark"]) input::placeholder { color: var(--muted); }
 :where([data-theme="dark"]) .entry-types { background: var(--field); }
 :where([data-theme="dark"]) .entry-types input:checked + span { border-color: var(--field-edge); background: var(--tint); }
-:where([data-theme="dark"]) .record .expense { color: #f4b095; }
 :where([data-theme="dark"]) .form-error { color: #ffaba7; }
 
-:where([data-theme="dark"]) :is(.spending-icon, .tips-icon) { background: var(--warm); color: var(--warm-text); }
+:where([data-theme="dark"]) :is(.month-icon, .tips-icon) { background: var(--warm); color: var(--warm-text); }
 :where([data-theme="dark"]) .tips { background: var(--surface); border-color: var(--edge); }
 :where([data-theme="dark"]) .tip p { color: #d7c39a; }
 :where([data-theme="dark"]) .text-button { color: var(--warm-text); }

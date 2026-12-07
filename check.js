@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { toCents, totals, monthlySpending, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved } = require("./app.js");
+const { toCents, totals, monthlySpending, monthlyCashFlow, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved } = require("./app.js");
 
 assert.deepEqual(["0", "0.01", "10.2", "01.09", "9999999.99", "1e3", "-3", "4.005", "10000000"]
   .map(toCents), [null, 1, 1020, 109, 999999999, null, null, null, null]);
@@ -26,6 +26,21 @@ assert.deepEqual(monthlySpending(expenses, "2026-12"), {
   total: 45, count: 3, categories: [["餐饮", 25], ["交通", 20]],
 });
 assert.deepEqual(monthlySpending(expenses, "2026-01"), { total: 0, count: 0, categories: [] });
+
+const deposits = [
+  { date: "2026-12-06", amount: 100 },
+  { date: new Date(2026, 11, 1, 0, 15).toISOString(), amount: 25 },
+  { date: new Date(2026, 10, 30, 23, 45).toISOString(), amount: 50 },
+  { date: "2027-12-06", amount: 200 },
+];
+assert.deepEqual(monthlyCashFlow(deposits, expenses, "2026-12"), {
+  income: { total: 125, count: 2 },
+  spending: { total: 45, count: 3, categories: [["餐饮", 25], ["交通", 20]] },
+  net: 80,
+});
+assert.equal(monthlyCashFlow([], expenses, "2026-12").net, -45);
+assert.equal(monthlyCashFlow(deposits, [], "2026-12").net, 125);
+assert.equal(monthlyCashFlow(deposits, expenses, "2026-01").net, 0);
 
 assert.equal(toCents("0.00", true), 0);
 const checkpoint = { amount: 10000, day: "2026-12-05", since: "2026-12-05T01:00:00.000Z" };
@@ -54,4 +69,4 @@ assert.deepEqual(accountSummary({}, accountDeposits, accountExpenses, ["cash", "
 assert.equal(goalSaved(accountDeposits, { known: 1, total: 9800, names: ["bank"] }), 9800);
 assert.equal(goalSaved(accountDeposits, { known: 0, total: 0, names: [] }), 3150);
 
-console.log("金额、储蓄进度、月度支出、账户余额与存入账户检查通过");
+console.log("金额、储蓄进度、月度收支、账户余额与存入账户检查通过");

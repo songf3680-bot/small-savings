@@ -31,6 +31,10 @@ function isCalendarDay(day) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
 }
 
+function entryDay(date) {
+  return date.includes("T") ? localDay(new Date(date)) : date;
+}
+
 function monthlySpending(expenses, month) {
   const categories = new Map();
   let total = 0;
@@ -42,6 +46,17 @@ function monthlySpending(expenses, month) {
     count++;
   }
   return { total, count, categories: [...categories].sort((a, b) => b[1] - a[1]) };
+}
+
+function monthlyCashFlow(deposits, expenses, month) {
+  const income = { total: 0, count: 0 };
+  for (const { date, amount } of deposits) {
+    if (entryDay(date).slice(0, 7) !== month) continue;
+    income.total += amount;
+    income.count++;
+  }
+  const spending = monthlySpending(expenses, month);
+  return { income, spending, net: income.total - spending.total };
 }
 
 function isEntry(entry) {
@@ -82,7 +97,7 @@ function goalSaved(deposits, summary) {
 }
 
 if (typeof module !== "undefined") module.exports = {
-  toCents, totals, monthlySpending, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved,
+  toCents, totals, monthlySpending, monthlyCashFlow, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved,
 };
 if (typeof document !== "undefined") start();
 
@@ -214,18 +229,29 @@ function start() {
   function renderMonth() {
     const month = localDay(new Date()).slice(0, 7);
     const [year, number] = month.split("-");
-    const summary = monthlySpending(data.expenses, month);
+    const { income, spending, net } = monthlyCashFlow(data.deposits, data.expenses, month);
     byId("month-label").textContent = year + "年" + Number(number) + "月";
-    byId("month-total").textContent = money(summary.total);
-    byId("month-count").textContent = "共 " + summary.count + " 笔";
-    byId("month-empty").hidden = summary.count > 0;
-    byId("categories").replaceChildren(...summary.categories.map(([label, cents]) => {
+
+    const scale = Math.max(income.total, spending.total, 1);
+    for (const [name, summary] of [["income", income], ["spending", spending]]) {
+      byId("month-" + name).textContent = money(summary.total);
+      byId("month-" + name + "-count").textContent = summary.count + " 笔";
+      const bar = byId("month-" + name + "-bar");
+      bar.max = scale;
+      bar.value = summary.total;
+    }
+    const netTotal = byId("month-net");
+    netTotal.textContent = (net < 0 ? "−" : net > 0 ? "+" : "") + money(Math.abs(net));
+    netTotal.classList.toggle("deficit", net < 0);
+
+    byId("month-empty").hidden = spending.count > 0;
+    byId("categories").replaceChildren(...spending.categories.map(([label, cents]) => {
       const row = document.createElement("li");
       row.innerHTML = '<div class="category-amount"><span></span><strong></strong></div><progress></progress>';
       row.querySelector("span").textContent = label;
       row.querySelector("strong").textContent = money(cents);
       const bar = row.querySelector("progress");
-      bar.max = summary.total;
+      bar.max = spending.total;
       bar.value = cents;
       bar.setAttribute("aria-label", label + "占本月支出的比例");
       return row;
@@ -235,7 +261,7 @@ function start() {
   function renderRecords() {
     const groups = filter.value === "all" ? ["expenses", "deposits"] : [filter.value];
     const entries = groups.flatMap(group => data[group].map(entry => ({
-      group, entry, day: entry.date.includes("T") ? localDay(new Date(entry.date)) : entry.date,
+      group, entry, day: entryDay(entry.date),
     })));
     entries.sort((a, b) => b.day.localeCompare(a.day) ||
       (b.entry.createdAt ?? b.entry.date).localeCompare(a.entry.createdAt ?? a.entry.date));
@@ -245,7 +271,7 @@ function start() {
     const rows = document.createDocumentFragment();
     entries.forEach(({ group, entry, day }, index) => {
       const expense = group === "expenses";
-      const categoryLabel = expense ? entry.category : "存入储蓄";
+      const categoryLabel = expense ? entry.category : "收入 / 存入";
       const row = document.createElement("li");
       row.className = "record";
       row.innerHTML = '<div><h3></h3><span class="record-meta"><span></span><time></time></span></div><strong></strong><button class="icon-button" type="button">×</button>';
@@ -259,7 +285,7 @@ function start() {
       const amount = row.querySelector("strong");
       amount.textContent = (expense ? "−" : "+") + money(entry.amount);
       amount.classList.toggle("expense", expense);
-      amount.setAttribute("aria-label", (expense ? "支出" : "存入") + money(entry.amount));
+      amount.setAttribute("aria-label", (expense ? "支出" : "收入") + money(entry.amount));
       const remove = row.querySelector("button");
       remove.setAttribute("aria-label", "删除第 " + (index + 1) + " 笔记录，" + label);
       remove.addEventListener("click", () => {
@@ -299,7 +325,7 @@ function start() {
     depositAccount.disabled = expense;
     if (!expense) pickAccount(depositAccount);
     note.placeholder = expense ? "备注（选填），例如：早餐" : "备注（选填），例如：零花钱";
-    byId("entry-submit").textContent = expense ? "记下支出" : "存入储蓄";
+    byId("entry-submit").textContent = expense ? "记下支出" : "记下收入";
     showMessage(byId("deposit-error"));
     showMessage(feedback);
   }
