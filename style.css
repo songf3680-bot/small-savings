@@ -44,7 +44,6 @@ button { cursor: pointer; color: inherit; }
 .hero h1 span { color: #3b6648; }
 .hero p { margin-block: 16px 22px; font-size: 15px; line-height: 1.7; color: #485c4e; }
 .hero-art { position: absolute; inset: 15px 38px 10px auto; width: 48%; display: grid; place-items: center; pointer-events: none; }
-.hero-art::before { content: ""; position: absolute; width: 229px; max-width: 69%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #a8bf9b66; background: #f6f6e756; box-shadow: 0 0 0 15px #f6f6e737; }
 .hero-art img { position: relative; width: min(85%, 279px); height: auto; }
 .sparkle { position: absolute; color: #63825d; font-size: 28px; }
 .sparkle-left { left: 10%; top: 32%; }
@@ -134,7 +133,6 @@ dialog label, dialog .submit { margin-top: 6px; }
   .hero p { max-width: none; margin-block: 11px 15px; font-size: 14px; }
   .hero-art { position: relative; inset: auto; justify-self: center; width: min(100%, 310px); height: 170px; margin-top: 14px; }
   .hero-art img { width: 213px; }
-  .hero-art::before { width: 158px; }
   .sparkle-left { left: 2%; }
   .sparkle-right { right: 2%; }
   .dashboard { grid-template-columns: minmax(0, 1fr); gap: 13px; }
@@ -216,7 +214,6 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
 :where([data-theme="dark"]) .hero h1 span,
 :where([data-theme="dark"]) .sparkle { color: var(--green); }
 :where([data-theme="dark"]) .hero p { color: var(--muted); }
-:where([data-theme="dark"]) .hero-art::before { border-color: #ffffff2b; background: #ffffff12; box-shadow: 0 0 0 15px #ffffff09; }
 :where([data-theme="dark"]) .sparkle-right { color: var(--warm-text); }
 
 :where([data-theme="dark"]) .primary { color: #172a20; }
