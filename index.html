@@ -48,7 +48,8 @@
       }, { once: true });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=20261207c">
+  <link rel="stylesheet" href="style.css?v=20261207d">
+  <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
   <script src="app.js?v=20261205a" defer></script>
 </head>
 <body>
@@ -56,8 +57,8 @@
     <div class="wrap top-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i></span>小金库</a>
       <label class="appearance" hidden>
-        外观
-        <select id="theme-choice">
+        <span class="appearance-icon" aria-hidden="true"></span>
+        <select id="theme-choice" aria-label="外观" title="外观">
           <option value="system">跟随系统</option>
           <option value="light">浅色</option>
           <option value="dark">纯黑</option>
@@ -76,7 +77,7 @@
       <div class="hero-art" aria-hidden="true">
         <span class="sparkle sparkle-left">✧</span>
         <span class="sparkle sparkle-right">✦</span>
-        <img src="savings-jar.png" alt="" width="780" height="583">
+        <img src="savings-jar.webp" alt="" width="780" height="585" fetchpriority="high">
       </div>
     </section>
 

@@ -28,8 +28,11 @@ button { cursor: pointer; color: inherit; }
 .top { border-bottom: 1px solid #e8e9df; }
 .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 69px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 750; }
-.appearance { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-.appearance select { min-height: 40px; font-size: 16px; }
+.appearance { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; overflow: hidden; border-radius: 12px; }
+.appearance-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #e9f0e5; color: var(--green); }
+.appearance-icon::before { content: ""; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.appearance:has(select:focus-visible) { outline: 2px solid var(--focus); }
+.appearance select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 16px; }
 .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: var(--green); }
 .brand-mark i { display: block; position: relative; width: 13px; height: 12px; margin-top: 5px; border: 1.5px solid #f1f4df; border-radius: 4px 4px 5px 5px; }
 .brand-mark i::before { content: ""; position: absolute; width: 10px; height: 1.5px; background: #f1f4df; top: -4px; left: 0; }
@@ -42,7 +45,7 @@ button { cursor: pointer; color: inherit; }
 .hero p { margin-block: 16px 22px; font-size: 15px; line-height: 1.7; color: #485c4e; }
 .hero-art { position: absolute; inset: 15px 38px 10px auto; width: 48%; display: grid; place-items: center; pointer-events: none; }
 .hero-art::before { content: ""; position: absolute; width: 229px; max-width: 69%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #a8bf9b66; background: #f6f6e756; box-shadow: 0 0 0 15px #f6f6e737; }
-.hero-art img { position: relative; width: min(85%, 279px); height: auto; filter: drop-shadow(0 13px 12px #29433129); }
+.hero-art img { position: relative; width: min(85%, 279px); height: auto; }
 .sparkle { position: absolute; color: #63825d; font-size: 28px; }
 .sparkle-left { left: 10%; top: 32%; }
 .sparkle-right { right: 13%; bottom: 19%; color: #957637; font-size: 20px; }
@@ -208,12 +211,12 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
 
 :where([data-theme="dark"]) .top { border-color: var(--edge); }
 :where([data-theme="dark"]) .brand-mark { background: #3d634a; }
+:where([data-theme="dark"]) .appearance-icon { background: var(--tint); }
 :where([data-theme="dark"]) .hero { border-color: var(--edge); background: var(--surface); }
 :where([data-theme="dark"]) .hero h1 span,
 :where([data-theme="dark"]) .sparkle { color: var(--green); }
 :where([data-theme="dark"]) .hero p { color: var(--muted); }
 :where([data-theme="dark"]) .hero-art::before { border-color: #ffffff2b; background: #ffffff12; box-shadow: 0 0 0 15px #ffffff09; }
-:where([data-theme="dark"]) .hero-art img { filter: drop-shadow(0 13px 12px #0009); }
 :where([data-theme="dark"]) .sparkle-right { color: var(--warm-text); }
 
 :where([data-theme="dark"]) .primary { color: #172a20; }
