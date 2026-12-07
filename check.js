@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { toCents, totals, monthlySpending, monthlyCashFlow, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved } = require("./app.js");
+const { toCents, totals, spendingForPeriod, cashFlowForPeriod, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved, comparisonPeriods } = require("./app.js");
 
 assert.deepEqual(["0", "0.01", "10.2", "01.09", "9999999.99", "1e3", "-3", "4.005", "10000000"]
   .map(toCents), [null, 1, 1020, 109, 999999999, null, null, null, null]);
@@ -22,10 +22,10 @@ const expenses = [
   { date: "2026-11-30", category: "餐饮", amount: 100 },
   { date: "2027-12-01", category: "餐饮", amount: 200 },
 ];
-assert.deepEqual(monthlySpending(expenses, "2026-12"), {
+assert.deepEqual(spendingForPeriod(expenses, "2026-12"), {
   total: 45, count: 3, categories: [["餐饮", 25], ["交通", 20]],
 });
-assert.deepEqual(monthlySpending(expenses, "2026-01"), { total: 0, count: 0, categories: [] });
+assert.deepEqual(spendingForPeriod(expenses, "2026-01"), { total: 0, count: 0, categories: [] });
 
 const deposits = [
   { date: "2026-12-06", amount: 100 },
@@ -33,14 +33,21 @@ const deposits = [
   { date: new Date(2026, 10, 30, 23, 45).toISOString(), amount: 50 },
   { date: "2027-12-06", amount: 200 },
 ];
-assert.deepEqual(monthlyCashFlow(deposits, expenses, "2026-12"), {
+assert.deepEqual(cashFlowForPeriod(deposits, expenses, "2026-12"), {
   income: { total: 125, count: 2 },
   spending: { total: 45, count: 3, categories: [["餐饮", 25], ["交通", 20]] },
   net: 80,
 });
-assert.equal(monthlyCashFlow([], expenses, "2026-12").net, -45);
-assert.equal(monthlyCashFlow(deposits, [], "2026-12").net, 125);
-assert.equal(monthlyCashFlow(deposits, expenses, "2026-01").net, 0);
+assert.equal(cashFlowForPeriod([], expenses, "2026-12").net, -45);
+assert.equal(cashFlowForPeriod(deposits, [], "2026-12").net, 125);
+assert.equal(cashFlowForPeriod(deposits, expenses, "2026-01").net, 0);
+assert.equal(cashFlowForPeriod(deposits, expenses, "2026").income.total, 175);
+assert.equal(cashFlowForPeriod(deposits, expenses, "2026").spending.total, 145);
+assert.deepEqual(comparisonPeriods(new Date(2027, 0, 31)), {
+  month: "2027-01", previousMonth: "2026-12", year: "2027", previousYear: "2026",
+});
+assert.equal(comparisonPeriods(new Date(2026, 2, 31)).previousMonth, "2026-02");
+
 
 assert.equal(toCents("0.00", true), 0);
 const checkpoint = { amount: 10000, day: "2026-12-05", since: "2026-12-05T01:00:00.000Z" };

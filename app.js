@@ -35,12 +35,12 @@ function entryDay(date) {
   return date.includes("T") ? localDay(new Date(date)) : date;
 }
 
-function monthlySpending(expenses, month) {
+function spendingForPeriod(expenses, period) {
   const categories = new Map();
   let total = 0;
   let count = 0;
   for (const { date, amount, category } of expenses) {
-    if (date.slice(0, 7) !== month) continue;
+    if (!date.startsWith(period)) continue;
     categories.set(category, (categories.get(category) ?? 0) + amount);
     total += amount;
     count++;
@@ -48,15 +48,32 @@ function monthlySpending(expenses, month) {
   return { total, count, categories: [...categories].sort((a, b) => b[1] - a[1]) };
 }
 
-function monthlyCashFlow(deposits, expenses, month) {
+function cashFlowForPeriod(deposits, expenses, period) {
   const income = { total: 0, count: 0 };
   for (const { date, amount } of deposits) {
-    if (entryDay(date).slice(0, 7) !== month) continue;
+    if (!entryDay(date).startsWith(period)) continue;
     income.total += amount;
     income.count++;
   }
-  const spending = monthlySpending(expenses, month);
+  const spending = spendingForPeriod(expenses, period);
   return { income, spending, net: income.total - spending.total };
+}
+
+function comparisonPeriods(today) {
+  const day = localDay(today);
+  const lastMonth = new Date(today);
+  lastMonth.setMonth(today.getMonth() - 1, 1);
+  return {
+    month: day.slice(0, 7),
+    previousMonth: localDay(lastMonth).slice(0, 7),
+    year: day.slice(0, 4),
+    previousYear: String(today.getFullYear() - 1).padStart(4, "0"),
+  };
+}
+
+function periodLabel(period) {
+  const [year, month] = period.split("-");
+  return month ? year + "年" + Number(month) + "月" : year + "年";
 }
 
 function isEntry(entry) {
@@ -96,8 +113,226 @@ function goalSaved(deposits, summary) {
   return summary.known ? summary.total : deposits.reduce((sum, deposit) => sum + deposit.amount, 0);
 }
 
+function enableNavOptics(nav) {
+  const reflection = nav.querySelector(".nav-reflection");
+  const optic = nav.querySelector(".lens-optics");
+  const scene = document.createElement("canvas");
+  const source = scene.getContext("2d");
+  const reflected = reflection.getContext("2d");
+  const distorted = optic.getContext("2d");
+  if (!source || !reflected || !distorted) return () => {};
+  const panels = [document.querySelector("main"), document.querySelector("footer")];
+  const targets = "h1, h2, h3, p, dt, dd, strong, time, label, button, .record-meta span, .hero-art img";
+  const visible = new Set();
+  const scale = Math.min(1.5, window.devicePixelRatio);
+  const range = document.createRange();
+  let frame = 0;
+
+  function paintScene() {
+    frame = 0;
+    if (nav.dataset.gesture) return;
+    const bounds = reflection.getBoundingClientRect();
+    const width = Math.round(bounds.width * scale);
+    const height = Math.round(bounds.height * scale);
+    if (!width || !height) return;
+    if (scene.width !== width || scene.height !== height * 2) {
+      scene.width = reflection.width = width;
+      scene.height = height * 2;
+      reflection.height = height;
+    }
+    const lensWidth = Math.round(optic.clientWidth * scale);
+    const lensHeight = Math.round(optic.clientHeight * scale);
+    if (optic.width !== lensWidth) optic.width = lensWidth;
+    if (optic.height !== lensHeight) optic.height = lensHeight;
+
+    source.resetTransform();
+    source.clearRect(0, 0, width, height * 2);
+    const bandTop = bounds.top - bounds.height;
+    source.setTransform(scale, 0, 0, scale, -bounds.left * scale, -bandTop * scale);
+    for (const element of visible) {
+      const box = element.getBoundingClientRect();
+      if (box.bottom < bandTop || box.top > bounds.bottom || box.right < bounds.left || box.left > bounds.right || !box.height) continue;
+      if (element instanceof HTMLImageElement) {
+        if (element.complete && element.naturalWidth) source.drawImage(element, box.left, box.top, box.width, box.height);
+        continue;
+      }
+      const style = getComputedStyle(element);
+      source.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+      source.fillStyle = style.color;
+      source.textBaseline = "middle";
+      for (const node of element.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue;
+        range.selectNodeContents(node);
+        const text = range.getBoundingClientRect();
+        source.fillText(node.data.trim(), text.left, text.top + text.height / 2, text.width);
+      }
+    }
+
+    reflected.setTransform(1, 0, 0, -1, 0, height);
+    reflected.clearRect(0, 0, width, height);
+    reflected.drawImage(scene, 0, 0, width, height, 0, 0, width, height);
+  }
+
+  function queueScene() {
+    if (!frame && !nav.dataset.gesture) frame = requestAnimationFrame(paintScene);
+  }
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    queueScene();
+  });
+  function observeContent() {
+    visibility.disconnect();
+    visible.clear();
+    for (const panel of panels) for (const element of panel.querySelectorAll(targets)) visibility.observe(element);
+    queueScene();
+  }
+  const changes = new MutationObserver(observeContent);
+  for (const panel of panels) changes.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  const appearance = new MutationObserver(queueScene);
+  appearance.observe(nav, { attributes: true, attributeFilter: ["data-gesture"] });
+  appearance.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  window.addEventListener("scroll", queueScene, { passive: true });
+  window.addEventListener("resize", queueScene);
+  document.addEventListener("load", queueScene, true);
+  observeContent();
+
+  return offset => {
+    const { width, height } = optic;
+    if (!width || !height) return;
+    distorted.clearRect(0, 0, width, height);
+    const center = (offset + 5) * scale + width / 2;
+    const band = scene.height / 2;
+    // Convex sampling enlarges the center and bends both axes more near the rounded edge.
+    const sourceRow = t => band * (1.5 + 0.37 * t + 0.09 * t * t * t);
+    for (let row = 0; row < 14; row++) {
+      const y = Math.round(row / 14 * height);
+      const next = Math.round((row + 1) / 14 * height);
+      const t = (2 * row + 1) / 14 - 1;
+      const span = width * (0.69 + 0.23 * t * t);
+      const from = sourceRow(row / 7 - 1);
+      const to = sourceRow((row + 1) / 7 - 1);
+      distorted.drawImage(scene, center - span / 2, from, span, to - from, 0, y, width, next - y);
+    }
+  };
+}
+
+function enableNavGesture(nav, links) {
+  let press = null;
+  let suppressClick = false;
+  let movementFrame = 0;
+  const lens = nav.querySelector(".nav-lens");
+  const icons = links.map(link => link.querySelector(".nav-icon"));
+  const drawOptics = enableNavOptics(nav);
+
+  function lensPosition(clientX) {
+    return Math.max(0, Math.min(links.length - 1, (clientX - press.firstCenter) / press.width));
+  }
+
+  function paintLens() {
+    movementFrame = 0;
+    const position = lensPosition(press.clientX);
+    const offset = position * press.width;
+    lens.style.transform = "translate3d(" + offset + "px, 0, 0) scale(1.19, 1.35)";
+    for (const [index, icon] of icons.entries()) {
+      const distance = index - position;
+      const influence = Math.max(0, 1 - Math.abs(distance));
+      icon.style.transform = "translate3d(" + distance * influence * 18 + "px, 0, 0) scale(" + (1 + 0.22 * influence) + ")";
+    }
+    drawOptics(offset);
+  }
+
+  function moveLens(clientX) {
+    press.clientX = clientX;
+    if (!movementFrame) movementFrame = requestAnimationFrame(paintLens);
+  }
+
+  function liftLens(clientX) {
+    clearTimeout(press.timer);
+    press.held = true;
+    nav.dataset.gesture = "hold";
+    nav.setPointerCapture(press.id);
+    moveLens(clientX);
+  }
+
+  function finishPress(destination) {
+    const { id, timer } = press;
+    press = null;
+    clearTimeout(timer);
+    cancelAnimationFrame(movementFrame);
+    movementFrame = 0;
+    if (destination) {
+      suppressClick = true;
+      nav.dataset.active = destination.dataset.view;
+      if (window.location.hash !== destination.hash) window.location.hash = destination.hash;
+    }
+    delete nav.dataset.gesture;
+    lens.style.removeProperty("transform");
+    for (const icon of icons) icon.style.removeProperty("transform");
+    if (nav.hasPointerCapture(id)) nav.releasePointerCapture(id);
+  }
+
+  nav.addEventListener("pointerdown", event => {
+    if (press || !event.isPrimary || event.button !== 0 || !event.target.closest("[data-view]")) return;
+    const tab = links[0].getBoundingClientRect();
+    suppressClick = false;
+    press = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      firstCenter: tab.left + tab.width / 2,
+      width: tab.width,
+      held: false,
+      timer: setTimeout(() => liftLens(event.clientX), 180),
+    };
+    nav.dataset.gesture = "press";
+  });
+
+  nav.addEventListener("pointermove", event => {
+    if (event.pointerId !== press?.id) return;
+    if (press.held) {
+      moveLens(event.clientX);
+      return;
+    }
+    const horizontal = Math.abs(event.clientX - press.startX);
+    const vertical = Math.abs(event.clientY - press.startY);
+    if (vertical > 10 && vertical > horizontal) finishPress();
+    else if (horizontal > 9 && horizontal > vertical) liftLens(event.clientX);
+  });
+
+  nav.addEventListener("pointerup", event => {
+    if (event.pointerId !== press?.id) return;
+    const bounds = nav.getBoundingClientRect();
+    if (press.held && event.clientY >= bounds.top - 24 && event.clientY <= bounds.bottom + 24) {
+      finishPress(links[Math.round(lensPosition(event.clientX))]);
+    } else {
+      suppressClick = press.held;
+      finishPress();
+    }
+  });
+
+  function cancelPress(event) {
+    if (event.pointerId === press?.id) finishPress();
+  }
+  nav.addEventListener("pointercancel", cancelPress);
+  nav.addEventListener("lostpointercapture", event => {
+    if (event.target === nav) cancelPress(event);
+  });
+  nav.addEventListener("pointerleave", event => {
+    if (event.target === nav && !press?.held) cancelPress(event);
+  });
+  nav.addEventListener("contextmenu", event => event.preventDefault());
+  nav.addEventListener("dragstart", event => event.preventDefault());
+  nav.addEventListener("click", event => {
+    if (suppressClick && event.detail > 0) event.preventDefault();
+  });
+}
+
 if (typeof module !== "undefined") module.exports = {
-  toCents, totals, monthlySpending, monthlyCashFlow, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved,
+  toCents, totals, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved,
+  spendingForPeriod, cashFlowForPeriod, comparisonPeriods,
 };
 if (typeof document !== "undefined") start();
 
@@ -106,6 +341,7 @@ function start() {
   const initial = { name: "我的小目标", target: 100000, deposits: [], expenses: [], accounts: {} };
   const currency = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" });
   const money = cents => currency.format(cents / 100).replace("￥", "¥");
+  const signedMoney = cents => (cents < 0 ? "−" : cents > 0 ? "+" : "") + money(Math.abs(cents));
   const date = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium" });
   const byId = id => document.getElementById(id);
   const amount = byId("amount");
@@ -126,7 +362,34 @@ function start() {
   const goalForm = byId("goal-form");
   const name = byId("name");
   const target = byId("goal-amount");
+  const nav = byId("app-nav");
+  const views = {
+    home: byId("home-view"),
+    entry: byId("entry-view"),
+    compare: byId("compare-view"),
+  };
+  const viewLinks = Array.from(nav.querySelectorAll("[data-view]"));
+  const comparisonTemplate = byId("comparison-table");
   let data = initial;
+
+  function showView(moveFocus = false) {
+    const hash = window.location.hash;
+    const entryAnchors = ["#deposit", "#history", "#tips"];
+    const active = hash === "#compare" ? "compare" : entryAnchors.includes(hash) ? "entry" : "home";
+    for (const [name, panel] of Object.entries(views)) panel.hidden = name !== active;
+    nav.dataset.active = active;
+    for (const link of viewLinks) {
+      if (link.dataset.view === active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    if (!moveFocus) return;
+    if (hash === "#history" || hash === "#tips") {
+      byId(hash.slice(1)).scrollIntoView();
+      return;
+    }
+    window.scrollTo(0, 0);
+    views[active].querySelector("h1, h2").focus({ preventScroll: true });
+  }
 
   function load() {
     const raw = localStorage.getItem(key);
@@ -227,10 +490,11 @@ function start() {
   }
 
   function renderMonth() {
-    const month = localDay(new Date()).slice(0, 7);
-    const [year, number] = month.split("-");
-    const { income, spending, net } = monthlyCashFlow(data.deposits, data.expenses, month);
-    byId("month-label").textContent = year + "年" + Number(number) + "月";
+    const { month, previousMonth, year, previousYear } = comparisonPeriods(new Date());
+    const summarize = period => cashFlowForPeriod(data.deposits, data.expenses, period);
+    const currentMonth = summarize(month);
+    const { income, spending, net } = currentMonth;
+    byId("month-label").textContent = periodLabel(month);
 
     const scale = Math.max(income.total, spending.total, 1);
     for (const [name, summary] of [["income", income], ["spending", spending]]) {
@@ -241,7 +505,7 @@ function start() {
       bar.value = summary.total;
     }
     const netTotal = byId("month-net");
-    netTotal.textContent = (net < 0 ? "−" : net > 0 ? "+" : "") + money(Math.abs(net));
+    netTotal.textContent = signedMoney(net);
     netTotal.classList.toggle("deficit", net < 0);
 
     byId("month-empty").hidden = spending.count > 0;
@@ -256,6 +520,55 @@ function start() {
       bar.setAttribute("aria-label", label + "占本月支出的比例");
       return row;
     }));
+
+    const monthCard = byId("month-comparison");
+    const yearCard = byId("year-comparison");
+    renderComparison(monthCard, [
+      { label: "本月", period: month, flow: currentMonth },
+      { label: "上月", period: previousMonth, flow: summarize(previousMonth) },
+    ]);
+    renderComparison(yearCard, [
+      { label: "本年", period: year, flow: summarize(year) },
+      { label: "上年", period: previousYear, flow: summarize(previousYear) },
+    ]);
+    byId("comparison-empty").hidden = !monthCard.hidden || !yearCard.hidden;
+  }
+
+  function renderComparison(card, periods) {
+    const [current, previous] = periods.map(period => period.flow);
+    card.hidden = previous.income.count === 0 && previous.spending.count === 0;
+    card.querySelector("table")?.remove();
+    if (card.hidden) return;
+
+    const table = comparisonTemplate.content.firstElementChild.cloneNode(true);
+    table.setAttribute("aria-labelledby", card.getAttribute("aria-labelledby"));
+    table.querySelectorAll("thead th").forEach((heading, column) => {
+      const { label, period } = periods[column];
+      heading.querySelector("[data-label]").textContent = label;
+      heading.querySelector("[data-period]").textContent = periodLabel(period);
+    });
+
+    const amounts = [
+      [current.income.total, previous.income.total],
+      [current.spending.total, previous.spending.total],
+      [current.net, previous.net],
+    ];
+    table.querySelectorAll("tbody tr").forEach((row, index) => {
+      const values = amounts[index];
+      const scale = Math.max(...values, 1);
+      row.querySelectorAll("td").forEach((cell, column) => {
+        const value = values[column];
+        const total = cell.querySelector("strong");
+        const bar = cell.querySelector("progress");
+        total.textContent = bar ? money(value) : signedMoney(value);
+        total.classList.toggle("deficit", value < 0);
+        if (bar) {
+          bar.max = scale;
+          bar.value = value;
+        }
+      });
+    });
+    card.append(table);
   }
 
   function renderRecords() {
@@ -340,7 +653,6 @@ function start() {
   document.querySelector(".hero a").addEventListener("click", () => {
     kind.value = "expenses";
     updateEntryType();
-    amount.focus({ preventScroll: true });
   });
 
   for (const button of document.querySelectorAll("[data-amount]")) {
@@ -527,6 +839,9 @@ function start() {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) renderMonth();
   });
+  window.addEventListener("hashchange", () => showView(true));
+  enableNavGesture(nav, viewLinks);
+  showView();
   updateEntryType();
   refresh();
 }

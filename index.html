@@ -49,14 +49,21 @@
       }, { once: true });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=20261207g">
+  <link rel="stylesheet" href="style.css?v=20261207n">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="app.js?v=20261207g" defer></script>
+  <script src="app.js?v=20261207n" defer></script>
 </head>
 <body>
   <header class="top" id="top">
     <div class="wrap top-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i></span>账本</a>
+      <nav class="app-nav" id="app-nav" aria-label="账本导航" data-active="home">
+        <span class="nav-shell" aria-hidden="true"><canvas class="nav-reflection"></canvas></span>
+        <span class="nav-lens" aria-hidden="true"><canvas class="lens-optics"></canvas></span>
+        <a href="#top" data-view="home" title="账本" aria-current="page"><span class="nav-icon nav-icon-book" aria-hidden="true"></span><span class="sr-only">账本</span></a>
+        <a href="#deposit" data-view="entry" title="记账"><span class="nav-icon nav-icon-entry" aria-hidden="true"></span><span class="sr-only">记账</span></a>
+        <a href="#compare" data-view="compare" title="对比"><span class="nav-icon nav-icon-compare" aria-hidden="true"></span><span class="sr-only">对比</span></a>
+      </nav>
       <label class="appearance" hidden>
         <span class="appearance-icon" aria-hidden="true"></span>
         <select id="theme-choice" aria-label="外观" title="外观">
@@ -69,74 +76,76 @@
   </header>
 
   <main class="wrap">
-    <section class="hero" aria-labelledby="main-title">
-      <div class="hero-copy">
-        <h1 id="main-title"><span>账本</span></h1>
-        <p>随手记下日常开销，也看得见攒钱的进度。</p>
-        <a class="button primary" href="#deposit">记一笔开销 <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <span class="sparkle sparkle-left">✧</span>
-        <span class="sparkle sparkle-right">✦</span>
-        <img src="savings-jar.webp" alt="" width="780" height="585" fetchpriority="high">
-      </div>
-    </section>
-
-    <section class="card vault" aria-labelledby="accounts-heading">
-      <div class="card-head">
-        <div class="heading"><span class="tile" aria-hidden="true">¥</span><h2 id="accounts-heading">账户余额</h2></div>
-        <button class="button subtle" id="edit-accounts" type="button">更新余额</button>
-      </div>
-      <dl class="account-balances">
-        <div><dt>现金</dt><dd id="balance-cash">未设置</dd></div>
-        <div><dt>银行卡</dt><dd id="balance-bank">未设置</dd></div>
-        <div><dt id="balance-total-label">余额合计</dt><dd id="balance-total">—</dd></div>
-      </dl>
-      <div class="vault-goal">
-        <div class="vault-goal-head">
-          <p class="goal-name"><span>储蓄目标</span><b id="goal-name">我的小目标</b></p>
-          <button class="button subtle" id="edit-goal" type="button">编辑目标</button>
+    <div id="home-view">
+      <section class="hero" aria-labelledby="main-title">
+        <div class="hero-copy">
+          <h1 id="main-title" tabindex="-1"><span>账本</span></h1>
+          <a class="button primary" href="#deposit">记一笔 <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="balance"><strong id="saved">¥0.00</strong><span> / <span id="target">¥1,000.00</span></span></p>
-        <p class="goal-note" id="saved-source">余额合计就是已存，记支出和存钱都会同步更新</p>
-        <progress id="progress" max="100" value="0" aria-label="储蓄目标完成度"></progress>
-        <div class="progress-caption"><span id="remaining">距离目标还差 ¥1,000.00</span><strong id="percent">0%</strong></div>
-      </div>
-    </section>
-
-    <div class="dashboard">
-      <section class="card overview" aria-labelledby="month-heading">
-        <div class="card-head">
-          <div class="heading"><span class="tile month-icon" aria-hidden="true">¥</span><h2 id="month-heading">本月收支</h2></div>
-          <span class="record-count month-label" id="month-label"></span>
-        </div>
-        <dl class="month-flow">
-          <div class="month-income">
-            <dt>收入</dt>
-            <dd>
-              <strong id="month-income">¥0.00</strong>
-              <progress id="month-income-bar" max="1" value="0" aria-hidden="true"></progress>
-              <span id="month-income-count">0 笔</span>
-            </dd>
-          </div>
-          <div class="month-spending">
-            <dt>支出</dt>
-            <dd>
-              <strong id="month-spending">¥0.00</strong>
-              <progress id="month-spending-bar" max="1" value="0" aria-hidden="true"></progress>
-              <span id="month-spending-count">0 笔</span>
-            </dd>
-          </div>
-        </dl>
-        <p class="month-net"><span>本月结余</span><strong id="month-net">¥0.00</strong></p>
-        <div class="breakdown">
-          <h3>支出分类</h3>
-          <p class="empty" id="month-empty">本月还没有支出记录。</p>
-          <ul id="categories" class="categories" aria-label="本月支出分类"></ul>
+        <div class="hero-art" aria-hidden="true">
+          <span class="sparkle sparkle-left">✧</span>
+          <span class="sparkle sparkle-right">✦</span>
+          <img src="savings-jar.webp" alt="" width="780" height="585" fetchpriority="high">
         </div>
       </section>
+      <div class="dashboard home-grid">
+        <section class="card vault" aria-labelledby="accounts-heading">
+          <div class="card-head">
+            <div class="heading"><span class="tile" aria-hidden="true">¥</span><h2 id="accounts-heading">账户余额</h2></div>
+            <button class="button subtle" id="edit-accounts" type="button">更新余额</button>
+          </div>
+          <dl class="account-balances">
+            <div><dt>现金</dt><dd id="balance-cash">未设置</dd></div>
+            <div><dt>银行卡</dt><dd id="balance-bank">未设置</dd></div>
+            <div><dt id="balance-total-label">余额合计</dt><dd id="balance-total">—</dd></div>
+          </dl>
+          <div class="vault-goal">
+            <div class="vault-goal-head">
+              <p class="goal-name"><span>储蓄目标</span><b id="goal-name">我的小目标</b></p>
+              <button class="button subtle" id="edit-goal" type="button">编辑目标</button>
+            </div>
+            <p class="balance"><strong id="saved">¥0.00</strong><span> / <span id="target">¥1,000.00</span></span></p>
+            <p class="goal-note" id="saved-source">余额合计就是已存，记支出和存钱都会同步更新</p>
+            <progress id="progress" max="100" value="0" aria-label="储蓄目标完成度"></progress>
+            <div class="progress-caption"><span id="remaining">距离目标还差 ¥1,000.00</span><strong id="percent">0%</strong></div>
+          </div>
+        </section>
+        <section class="card overview" aria-labelledby="month-heading">
+          <div class="card-head">
+            <div class="heading"><span class="tile month-icon" aria-hidden="true">¥</span><h2 id="month-heading">本月收支</h2></div>
+            <span class="record-count month-label" id="month-label"></span>
+          </div>
+          <dl class="month-flow">
+            <div class="month-income">
+              <dt>收入</dt>
+              <dd>
+                <strong id="month-income">¥0.00</strong>
+                <progress id="month-income-bar" max="1" value="0" aria-hidden="true"></progress>
+                <span id="month-income-count">0 笔</span>
+              </dd>
+            </div>
+            <div class="month-spending">
+              <dt>支出</dt>
+              <dd>
+                <strong id="month-spending">¥0.00</strong>
+                <progress id="month-spending-bar" max="1" value="0" aria-hidden="true"></progress>
+                <span id="month-spending-count">0 笔</span>
+              </dd>
+            </div>
+          </dl>
+          <p class="month-net"><span>本月结余</span><strong id="month-net">¥0.00</strong></p>
+          <div class="breakdown">
+            <h3>支出分类</h3>
+            <p class="empty" id="month-empty">本月还没有支出记录。</p>
+            <ul id="categories" class="categories" aria-label="本月支出分类"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="dashboard entry-view" id="entry-view" hidden>
       <section class="card deposit" id="deposit" aria-labelledby="deposit-heading">
-        <div class="heading"><span class="tile plus-icon" aria-hidden="true">＋</span><h2 id="deposit-heading">记一笔</h2></div>
+        <div class="heading"><span class="tile plus-icon" aria-hidden="true">＋</span><h2 id="deposit-heading" tabindex="-1">记一笔</h2></div>
         <form id="deposit-form">
           <fieldset class="entry-types">
             <legend class="sr-only">记账类型</legend>
@@ -208,6 +217,19 @@
         </section>
       </aside>
     </div>
+
+    <div class="compare-view" id="compare-view" hidden>
+      <h1 class="view-title" tabindex="-1">收支对比</h1>
+      <p class="comparison-empty" id="comparison-empty" hidden>有上月或上年的账单时，这里会显示对应的收支对比。</p>
+      <div class="comparison-grid">
+        <section class="card comparison-card" id="month-comparison" aria-labelledby="month-comparison-heading" hidden>
+          <h2 id="month-comparison-heading">月度对比</h2>
+        </section>
+        <section class="card comparison-card" id="year-comparison" aria-labelledby="year-comparison-heading" hidden>
+          <h2 id="year-comparison-heading">年度对比</h2>
+        </section>
+      </div>
+    </div>
   </main>
 
   <footer class="wrap footer">
@@ -220,6 +242,36 @@
     </div>
   </footer>
   <p class="sr-only" id="status" role="status"></p>
+
+
+  <template id="comparison-table">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col"><span data-label></span><span class="comparison-period" data-period></span></th>
+          <th scope="col"><span data-label></span><span class="comparison-period" data-period></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="comparison-income">
+          <th scope="row">收入</th>
+          <td><strong></strong><progress aria-hidden="true"></progress></td>
+          <td><strong></strong><progress aria-hidden="true"></progress></td>
+        </tr>
+        <tr class="comparison-spending">
+          <th scope="row">支出</th>
+          <td><strong></strong><progress aria-hidden="true"></progress></td>
+          <td><strong></strong><progress aria-hidden="true"></progress></td>
+        </tr>
+        <tr class="comparison-net">
+          <th scope="row">结余</th>
+          <td><strong></strong></td>
+          <td><strong></strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </template>
 
   <dialog id="goal-dialog" aria-labelledby="dialog-title">
     <form id="goal-form">
