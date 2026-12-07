@@ -1,10 +1,17 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --paper: #f8f7f1;
   --ink: #20362a;
   --muted: #59675c;
   --green: #315940;
   --edge: #e4e7dd;
+  --surface: #fffefa;
+  --field: #fff;
+  --field-edge: #dce3d8;
+  --focus: #356748;
+  --progress-track: #e8eee3;
+  --progress-fill: #62876a;
+  --spending-fill: #aa854c;
   font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   background: var(--paper);
   color: var(--ink);
@@ -16,7 +23,7 @@ a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
 button { cursor: pointer; color: inherit; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid #356748; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .top { border-bottom: 1px solid #e8e9df; }
 .top-inner { display: flex; align-items: center; min-height: 69px; }
@@ -40,10 +47,10 @@ button { cursor: pointer; color: inherit; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 40px; padding: 8px 14px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; font-weight: 650; }
 .primary { background: var(--green); color: #fff; }
 .primary:hover { background: #254632; }
-.subtle { border-color: var(--edge); background: #fff; color: #405b48; }
+.subtle { border-color: var(--edge); background: var(--field); color: #405b48; }
 .subtle:hover, .quick button:hover { border-color: #98b29c; background: #f1f5ed; }
 .dashboard { display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr); align-items: start; gap: 18px; }
-.card { min-width: 0; padding: 22px 24px; border: 1px solid var(--edge); border-radius: 18px; background: #fffefa; box-shadow: 0 2px 4px #20362a05; scroll-margin-top: 20px; }
+.card { min-width: 0; padding: 22px 24px; border: 1px solid var(--edge); border-radius: 18px; background: var(--surface); box-shadow: 0 2px 4px #20362a05; scroll-margin-top: 20px; }
 .deposit, .overview { align-self: stretch; }
 .card-head, .heading { display: flex; align-items: center; gap: 10px; }
 .card-head { justify-content: space-between; }
@@ -61,19 +68,19 @@ h2 { font-size: 19px; font-weight: 750; letter-spacing: -.025em; }
 .goal-name b { font-weight: inherit; }
 .balance { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 7px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .balance strong { font-family: "Avenir Next", system-ui, sans-serif; font-size: clamp(36px, 5vw, 53px); color: var(--ink); font-weight: 700; line-height: 1.05; letter-spacing: -.065em; overflow-wrap: anywhere; }
-progress { display: block; appearance: none; width: 100%; height: 12px; margin-block: 22px 10px; overflow: hidden; border: 0; border-radius: 999px; background: #e8eee3; color: #62876a; }
-progress::-webkit-progress-bar { background: #e8eee3; }
-progress::-webkit-progress-value { border-radius: 999px; background: #62876a; }
-progress::-moz-progress-bar { border-radius: 999px; background: #62876a; }
+progress { display: block; appearance: none; width: 100%; height: 12px; margin-block: 22px 10px; overflow: hidden; border: 0; border-radius: 999px; background: var(--progress-track); color: var(--progress-fill); }
+progress::-webkit-progress-bar { background: var(--progress-track); }
+progress::-webkit-progress-value { border-radius: 999px; background: var(--progress-fill); }
+progress::-moz-progress-bar { border-radius: 999px; background: var(--progress-fill); }
 .progress-caption { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; }
 .progress-caption strong { color: var(--green); white-space: nowrap; }
 .deposit form { display: grid; gap: 8px; margin-top: 15px; }
 label { font-size: 13px; font-weight: 650; }
-input { width: 100%; min-width: 0; min-height: 38px; padding: 8px 11px; border: 1px solid #dce3d8; border-radius: 9px; background: #fff; color: var(--ink); font-size: 16px; }
+input { width: 100%; min-width: 0; min-height: 38px; padding: 8px 11px; border: 1px solid var(--field-edge); border-radius: 9px; background: var(--field); color: var(--ink); font-size: 16px; }
 input::placeholder { color: #657467; opacity: 1; }
-.currency-input { display: flex; align-items: center; gap: 9px; padding-inline: 11px; border: 1px solid #dce3d8; border-radius: 9px; background: #fff; color: var(--green); }
+.currency-input { display: flex; align-items: center; gap: 9px; padding-inline: 11px; border: 1px solid var(--field-edge); border-radius: 9px; background: var(--field); color: var(--green); }
 .currency-input input { border: 0; padding-inline: 0; background: transparent; }
-.currency-input:focus-within { outline: 2px solid #356748; outline-offset: 2px; }
+.currency-input:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .currency-input input:focus-visible { outline: none; }
 .quick { display: flex; gap: 7px; }
 .quick button { flex: 1; min-height: 34px; border: 1px solid #e2e9dd; border-radius: 8px; background: #f0f4ec; color: #3d5944; font-size: 13px; font-weight: 650; }
@@ -101,7 +108,7 @@ input::placeholder { color: #657467; opacity: 1; }
 .backup-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .backup-actions .button { min-height: 32px; padding: 4px 9px; font-size: 12px; }
 .backup-actions .form-error { flex-basis: 100%; }
-dialog { width: min(390px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--edge); border-radius: 16px; background: #fffefa; color: var(--ink); }
+dialog { width: min(390px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--edge); border-radius: 16px; background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: #152a2090; }
 dialog form { display: grid; gap: 9px; }
 dialog label, dialog .submit { margin-top: 6px; }
@@ -139,19 +146,17 @@ dialog label, dialog .submit { margin-top: 6px; }
 .categories { display: grid; gap: 11px; padding: 0; margin: 14px 0 0; list-style: none; }
 .categories:empty { margin: 0; }
 .category-amount { display: flex; justify-content: space-between; gap: 9px; font-size: 13px; }
-.categories progress { height: 5px; margin: 5px 0 0; }
-.categories progress::-webkit-progress-value { background: #aa854c; }
-.categories progress::-moz-progress-bar { background: #aa854c; }
+.categories progress { --progress-fill: var(--spending-fill); height: 5px; margin: 5px 0 0; }
 .entry-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 4px; min-width: 0; border: 0; border-radius: 10px; background: #eef1e8; }
 .entry-types label { position: relative; cursor: pointer; }
 .entry-types input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
 .entry-types span { display: grid; place-items: center; min-height: 33px; padding: 3px; border: 1px solid transparent; border-radius: 7px; color: var(--muted); }
-.entry-types input:checked + span { border-color: var(--edge); background: #fffefa; color: var(--green); }
-.entry-types input:focus-visible + span { outline: 2px solid #356748; }
+.entry-types input:checked + span { border-color: var(--edge); background: var(--surface); color: var(--green); }
+.entry-types input:focus-visible + span { outline: 2px solid var(--focus); }
 .entry-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .entry-details label { display: grid; gap: 4px; min-width: 0; }
 .entry-details:has([hidden]) label { grid-column: 1 / -1; }
-select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid #dce3d8; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; }
+select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var(--field-edge); border-radius: 9px; background: var(--field); color: var(--ink); font: inherit; }
 .entry-details select { width: 100%; font-size: 16px; }
 #entry-date { appearance: none; }
 #history-filter { width: auto; font-size: 13px; }
@@ -178,4 +183,52 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid #dc
 .goal-note { margin-top: 6px; font-size: 12px; color: var(--muted); }
 @media (max-width: 620px) {
   .accounts { margin-bottom: 13px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121a16;
+    --ink: #edf3e9;
+    --muted: #aebfb2;
+    --green: #a8d5ae;
+    --edge: #35463b;
+    --surface: #1c2820;
+    --field: #152019;
+    --field-edge: #596f5e;
+    --focus: #b0dcaa;
+    --progress-track: #34483b;
+    --progress-fill: #8cbd91;
+    --spending-fill: #d4ad70;
+    --tint: #293b30;
+    --warm: #3d3221;
+    --warm-text: #ebcf94;
+  }
+
+  .top { border-color: var(--edge); }
+  .brand-mark { background: #3d634a; }
+  .hero { border-color: #3c5646; background: radial-gradient(ellipse at 73% 52%, #2c4837 0%, #23382c 55%, #1d2b23 100%); }
+  .hero h1 span, .sparkle { color: var(--green); }
+  .hero p { color: #c0d0c2; }
+  .hero-art::before { border-color: #a8d5ae38; background: #b9d3a51a; box-shadow: 0 0 0 15px #b9d3a50e; }
+  .hero-art img { filter: drop-shadow(0 13px 12px #080f0a66); }
+  .sparkle-right { color: var(--warm-text); }
+
+  .primary { color: #172a20; }
+  .primary:hover { background: #bde2c0; }
+  .subtle, .quick button, .icon-button { border-color: var(--field-edge); }
+  .subtle, .quick button, .tile, .record strong { color: var(--green); }
+  .quick button, .tile, .month-label, .account-balances div:last-child { background: var(--tint); }
+  .subtle:hover, .quick button:hover, .icon-button:hover { border-color: #86a08b; background: #304537; }
+  .empty { border-color: var(--field-edge); }
+  input::placeholder { color: var(--muted); }
+  .entry-types { background: var(--field); }
+  .entry-types input:checked + span { border-color: var(--field-edge); }
+  .record .expense { color: #f4b095; }
+  .form-error { color: #ffaba7; }
+
+  .spending-icon, .tips-icon { background: var(--warm); color: var(--warm-text); }
+  .tips { background: #2b261d; border-color: #4e412d; }
+  .tip p { color: #d7c39a; }
+  .text-button { color: var(--warm-text); }
+  dialog::backdrop { background: #080e0ab3; }
 }
