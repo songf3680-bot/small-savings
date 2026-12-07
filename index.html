@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f8f7f1">
-  <title>我的小金库 · 日常账本</title>
+  <meta name="apple-mobile-web-app-title" content="账本">
+  <title>账本</title>
   <script>
     (() => {
       const key = "small-savings.theme";
@@ -50,12 +51,12 @@
   </script>
   <link rel="stylesheet" href="style.css?v=20261207e">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="app.js?v=20261205a" defer></script>
+  <script src="app.js?v=20261207f" defer></script>
 </head>
 <body>
   <header class="top" id="top">
     <div class="wrap top-inner">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i></span>小金库</a>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i></span>账本</a>
       <label class="appearance" hidden>
         <span class="appearance-icon" aria-hidden="true"></span>
         <select id="theme-choice" aria-label="外观" title="外观">
@@ -70,7 +71,7 @@
   <main class="wrap">
     <section class="hero" aria-labelledby="main-title">
       <div class="hero-copy">
-        <h1 id="main-title">我的<span>小金库</span></h1>
+        <h1 id="main-title"><span>账本</span></h1>
         <p>随手记下日常开销，也看得见攒钱的进度。</p>
         <a class="button primary" href="#deposit">记一笔开销 <span aria-hidden="true">↗</span></a>
       </div>
@@ -83,7 +84,7 @@
 
     <section class="card vault" aria-labelledby="accounts-heading">
       <div class="card-head">
-        <div class="heading"><span class="tile" aria-hidden="true">¥</span><h2 id="accounts-heading">我的小金库</h2></div>
+        <div class="heading"><span class="tile" aria-hidden="true">¥</span><h2 id="accounts-heading">账户余额</h2></div>
         <button class="button subtle" id="edit-accounts" type="button">更新余额</button>
       </div>
       <dl class="account-balances">

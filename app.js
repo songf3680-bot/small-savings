@@ -444,7 +444,7 @@ function start() {
       const url = URL.createObjectURL(new Blob([backup], { type: "application/json" }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = "小金库-" + localDay(new Date()) + ".json";
+      link.download = "账本-" + localDay(new Date()) + ".json";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showMessage(backupError);
@@ -466,7 +466,7 @@ function start() {
       if (backup?.format !== key) throw new Error("Unknown backup format");
       ledger = validateLedger(backup.ledger);
     } catch {
-      showMessage(backupError, "无法读取这份备份，请选择小金库导出的 JSON 文件。");
+      showMessage(backupError, "无法读取这份备份，请选择从账本导出的 JSON 文件。");
       return;
     }
     let existing;
@@ -476,7 +476,7 @@ function start() {
       showMessage(backupError, "暂时无法访问账本，请检查浏览器的存储设置。");
       return;
     }
-    if (existing !== null && !window.confirm("导入会替换当前浏览器里的小金库账本。确认导入？")) return;
+    if (existing !== null && !window.confirm("导入会替换当前浏览器里的账本。确认导入？")) return;
     apply(() => ledger, backupError, "账本已导入");
   });
 
