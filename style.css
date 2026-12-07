@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: #f8f7f1;
   --ink: #20362a;
   --muted: #59675c;
@@ -26,8 +26,10 @@ button { cursor: pointer; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .top { border-bottom: 1px solid #e8e9df; }
-.top-inner { display: flex; align-items: center; min-height: 69px; }
+.top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 69px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 750; }
+.appearance { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.appearance select { min-height: 40px; font-size: 16px; }
 .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: var(--green); }
 .brand-mark i { display: block; position: relative; width: 13px; height: 12px; margin-top: 5px; border: 1.5px solid #f1f4df; border-radius: 4px 4px 5px 5px; }
 .brand-mark i::before { content: ""; position: absolute; width: 10px; height: 1.5px; background: #f1f4df; top: -4px; left: 0; }
@@ -185,50 +187,58 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
   .accounts { margin-bottom: 13px; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #000;
-    --ink: #f2f2f2;
-    --muted: #bdbdbd;
-    --green: #a8d5ae;
-    --edge: #353535;
-    --surface: var(--paper);
-    --field: var(--paper);
-    --field-edge: #606060;
-    --focus: #b0dcaa;
-    --progress-track: #333;
-    --progress-fill: #8cbd91;
-    --spending-fill: #d4ad70;
-    --tint: #202020;
-    --warm: #2a2419;
-    --warm-text: #ebcf94;
-  }
-
-  .top { border-color: var(--edge); }
-  .brand-mark { background: #3d634a; }
-  .hero { border-color: var(--edge); background: var(--surface); }
-  .hero h1 span, .sparkle { color: var(--green); }
-  .hero p { color: var(--muted); }
-  .hero-art::before { border-color: #ffffff2b; background: #ffffff12; box-shadow: 0 0 0 15px #ffffff09; }
-  .hero-art img { filter: drop-shadow(0 13px 12px #0009); }
-  .sparkle-right { color: var(--warm-text); }
-
-  .primary { color: #172a20; }
-  .primary:hover { background: #bde2c0; }
-  .subtle, .quick button, .icon-button { border-color: var(--field-edge); }
-  .subtle, .quick button, .tile, .record strong { color: var(--green); }
-  .quick button, .tile, .month-label, .account-balances div:last-child { background: var(--tint); }
-  .subtle:hover, .quick button:hover, .icon-button:hover { border-color: #858585; background: #292929; }
-  .empty { border-color: var(--field-edge); }
-  input::placeholder { color: var(--muted); }
-  .entry-types { background: var(--field); }
-  .entry-types input:checked + span { border-color: var(--field-edge); background: var(--tint); }
-  .record .expense { color: #f4b095; }
-  .form-error { color: #ffaba7; }
-
-  .spending-icon, .tips-icon { background: var(--warm); color: var(--warm-text); }
-  .tips { background: var(--surface); border-color: var(--edge); }
-  .tip p { color: #d7c39a; }
-  .text-button { color: var(--warm-text); }
-  dialog::backdrop { background: #000c; }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #000;
+  --ink: #f2f2f2;
+  --muted: #bdbdbd;
+  --green: #a8d5ae;
+  --edge: #353535;
+  --surface: var(--paper);
+  --field: var(--paper);
+  --field-edge: #606060;
+  --focus: #b0dcaa;
+  --progress-track: #333;
+  --progress-fill: #8cbd91;
+  --spending-fill: #d4ad70;
+  --tint: #202020;
+  --warm: #2a2419;
+  --warm-text: #ebcf94;
 }
+
+:where([data-theme="dark"]) .top { border-color: var(--edge); }
+:where([data-theme="dark"]) .brand-mark { background: #3d634a; }
+:where([data-theme="dark"]) .hero { border-color: var(--edge); background: var(--surface); }
+:where([data-theme="dark"]) .hero h1 span,
+:where([data-theme="dark"]) .sparkle { color: var(--green); }
+:where([data-theme="dark"]) .hero p { color: var(--muted); }
+:where([data-theme="dark"]) .hero-art::before { border-color: #ffffff2b; background: #ffffff12; box-shadow: 0 0 0 15px #ffffff09; }
+:where([data-theme="dark"]) .hero-art img { filter: drop-shadow(0 13px 12px #0009); }
+:where([data-theme="dark"]) .sparkle-right { color: var(--warm-text); }
+
+:where([data-theme="dark"]) .primary { color: #172a20; }
+:where([data-theme="dark"]) .primary:hover { background: #bde2c0; }
+:where([data-theme="dark"]) .subtle,
+:where([data-theme="dark"]) .quick button,
+:where([data-theme="dark"]) .icon-button { border-color: var(--field-edge); }
+:where([data-theme="dark"]) .subtle,
+:where([data-theme="dark"]) .quick button,
+:where([data-theme="dark"]) .tile,
+:where([data-theme="dark"]) .record strong { color: var(--green); }
+:where([data-theme="dark"]) .quick button,
+:where([data-theme="dark"]) .tile,
+:where([data-theme="dark"]) .month-label,
+:where([data-theme="dark"]) .account-balances div:last-child { background: var(--tint); }
+:where([data-theme="dark"]) :is(.subtle:hover, .quick button:hover, .icon-button:hover) { border-color: #858585; background: #292929; }
+:where([data-theme="dark"]) .empty { border-color: var(--field-edge); }
+:where([data-theme="dark"]) input::placeholder { color: var(--muted); }
+:where([data-theme="dark"]) .entry-types { background: var(--field); }
+:where([data-theme="dark"]) .entry-types input:checked + span { border-color: var(--field-edge); background: var(--tint); }
+:where([data-theme="dark"]) .record .expense { color: #f4b095; }
+:where([data-theme="dark"]) .form-error { color: #ffaba7; }
+
+:where([data-theme="dark"]) :is(.spending-icon, .tips-icon) { background: var(--warm); color: var(--warm-text); }
+:where([data-theme="dark"]) .tips { background: var(--surface); border-color: var(--edge); }
+:where([data-theme="dark"]) .tip p { color: #d7c39a; }
+:where([data-theme="dark"]) .text-button { color: var(--warm-text); }
+:where([data-theme="dark"]) dialog::backdrop { background: #000c; }

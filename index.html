@@ -4,16 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f1">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+  <meta name="theme-color" content="#f8f7f1">
   <title>我的小金库 · 日常账本</title>
-  <link rel="stylesheet" href="style.css?v=20261207b">
+  <script>
+    (() => {
+      const key = "small-savings.theme";
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      let appearance = "system";
+
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved === "light" || saved === "dark") appearance = saved;
+      } catch {}
+
+      function applyAppearance() {
+        const dark = appearance === "dark" || (appearance === "system" && systemTheme.matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        themeColor.content = dark ? "#000000" : "#f8f7f1";
+      }
+
+      applyAppearance();
+      if (systemTheme.addEventListener) {
+        systemTheme.addEventListener("change", applyAppearance);
+      } else {
+        systemTheme.addListener(applyAppearance);
+      }
+      window.addEventListener("pageshow", applyAppearance);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) applyAppearance();
+      });
+      document.addEventListener("DOMContentLoaded", () => {
+        const choice = document.getElementById("theme-choice");
+        choice.value = appearance;
+        choice.addEventListener("change", () => {
+          appearance = choice.value;
+          applyAppearance();
+          try {
+            localStorage.setItem(key, appearance);
+          } catch {}
+        });
+        choice.parentElement.hidden = false;
+      }, { once: true });
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=20261207c">
   <script src="app.js?v=20261205a" defer></script>
 </head>
 <body>
   <header class="top" id="top">
     <div class="wrap top-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i></span>小金库</a>
+      <label class="appearance" hidden>
+        外观
+        <select id="theme-choice">
+          <option value="system">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">纯黑</option>
+        </select>
+      </label>
     </div>
   </header>
 
