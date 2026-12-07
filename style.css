@@ -187,30 +187,30 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #121a16;
-    --ink: #edf3e9;
-    --muted: #aebfb2;
+    --paper: #000;
+    --ink: #f2f2f2;
+    --muted: #bdbdbd;
     --green: #a8d5ae;
-    --edge: #35463b;
-    --surface: #1c2820;
-    --field: #152019;
-    --field-edge: #596f5e;
+    --edge: #353535;
+    --surface: var(--paper);
+    --field: var(--paper);
+    --field-edge: #606060;
     --focus: #b0dcaa;
-    --progress-track: #34483b;
+    --progress-track: #333;
     --progress-fill: #8cbd91;
     --spending-fill: #d4ad70;
-    --tint: #293b30;
-    --warm: #3d3221;
+    --tint: #202020;
+    --warm: #2a2419;
     --warm-text: #ebcf94;
   }
 
   .top { border-color: var(--edge); }
   .brand-mark { background: #3d634a; }
-  .hero { border-color: #3c5646; background: radial-gradient(ellipse at 73% 52%, #2c4837 0%, #23382c 55%, #1d2b23 100%); }
+  .hero { border-color: var(--edge); background: var(--surface); }
   .hero h1 span, .sparkle { color: var(--green); }
-  .hero p { color: #c0d0c2; }
-  .hero-art::before { border-color: #a8d5ae38; background: #b9d3a51a; box-shadow: 0 0 0 15px #b9d3a50e; }
-  .hero-art img { filter: drop-shadow(0 13px 12px #080f0a66); }
+  .hero p { color: var(--muted); }
+  .hero-art::before { border-color: #ffffff2b; background: #ffffff12; box-shadow: 0 0 0 15px #ffffff09; }
+  .hero-art img { filter: drop-shadow(0 13px 12px #0009); }
   .sparkle-right { color: var(--warm-text); }
 
   .primary { color: #172a20; }
@@ -218,17 +218,17 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
   .subtle, .quick button, .icon-button { border-color: var(--field-edge); }
   .subtle, .quick button, .tile, .record strong { color: var(--green); }
   .quick button, .tile, .month-label, .account-balances div:last-child { background: var(--tint); }
-  .subtle:hover, .quick button:hover, .icon-button:hover { border-color: #86a08b; background: #304537; }
+  .subtle:hover, .quick button:hover, .icon-button:hover { border-color: #858585; background: #292929; }
   .empty { border-color: var(--field-edge); }
   input::placeholder { color: var(--muted); }
   .entry-types { background: var(--field); }
-  .entry-types input:checked + span { border-color: var(--field-edge); }
+  .entry-types input:checked + span { border-color: var(--field-edge); background: var(--tint); }
   .record .expense { color: #f4b095; }
   .form-error { color: #ffaba7; }
 
   .spending-icon, .tips-icon { background: var(--warm); color: var(--warm-text); }
-  .tips { background: #2b261d; border-color: #4e412d; }
+  .tips { background: var(--surface); border-color: var(--edge); }
   .tip p { color: #d7c39a; }
   .text-button { color: var(--warm-text); }
-  dialog::backdrop { background: #080e0ab3; }
+  dialog::backdrop { background: #000c; }
 }
