@@ -375,7 +375,8 @@ function start() {
 
   function showView(moveFocus = false) {
     const hash = window.location.hash;
-    const active = hash === "#compare" ? "compare" : hash === "#top" ? "home" : "entry";
+    const entryAnchors = ["#deposit", "#history", "#tips"];
+    const active = hash === "#compare" ? "compare" : entryAnchors.includes(hash) ? "entry" : "home";
     for (const [name, panel] of Object.entries(views)) panel.hidden = name !== active;
     nav.dataset.active = active;
     for (const link of viewLinks) {
@@ -391,7 +392,7 @@ function start() {
     views[active].querySelector("h1, h2").focus({ preventScroll: true });
   }
 
-  function openEntry() {
+  function openHome() {
     if (window.location.hash) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
@@ -399,8 +400,8 @@ function start() {
     window.scrollTo(0, 0);
   }
 
-  function resumeEntry() {
-    if (homeScreenApp && nav.dataset.active !== "entry" && !accountsDialog.open && !dialog.open) openEntry();
+  function resumeHome() {
+    if (homeScreenApp && nav.dataset.active !== "home" && !accountsDialog.open && !dialog.open) openHome();
   }
 
   function load() {
@@ -850,15 +851,15 @@ function start() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    resumeEntry();
+    resumeHome();
     renderMonth();
   });
   window.addEventListener("pageshow", event => {
-    if (event.persisted) resumeEntry();
+    if (event.persisted) resumeHome();
   });
   window.addEventListener("hashchange", () => showView(true));
   enableNavGesture(nav, viewLinks);
-  openEntry();
+  openHome();
   updateEntryType();
   refresh();
 }
