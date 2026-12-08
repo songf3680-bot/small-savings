@@ -370,12 +370,12 @@ function start() {
   };
   const viewLinks = Array.from(nav.querySelectorAll("[data-view]"));
   const comparisonTemplate = byId("comparison-table");
+  const homeScreenApp = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
   let data = initial;
 
   function showView(moveFocus = false) {
     const hash = window.location.hash;
-    const entryAnchors = ["#deposit", "#history", "#tips"];
-    const active = hash === "#compare" ? "compare" : entryAnchors.includes(hash) ? "entry" : "home";
+    const active = hash === "#compare" ? "compare" : hash === "#top" ? "home" : "entry";
     for (const [name, panel] of Object.entries(views)) panel.hidden = name !== active;
     nav.dataset.active = active;
     for (const link of viewLinks) {
@@ -389,6 +389,18 @@ function start() {
     }
     window.scrollTo(0, 0);
     views[active].querySelector("h1, h2").focus({ preventScroll: true });
+  }
+
+  function openEntry() {
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    showView();
+    window.scrollTo(0, 0);
+  }
+
+  function resumeEntry() {
+    if (homeScreenApp && nav.dataset.active !== "entry" && !accountsDialog.open && !dialog.open) openEntry();
   }
 
   function load() {
@@ -837,11 +849,16 @@ function start() {
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) renderMonth();
+    if (document.hidden) return;
+    resumeEntry();
+    renderMonth();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) resumeEntry();
   });
   window.addEventListener("hashchange", () => showView(true));
   enableNavGesture(nav, viewLinks);
-  showView();
+  openEntry();
   updateEntryType();
   refresh();
 }

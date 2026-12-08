@@ -51,17 +51,17 @@
   </script>
   <link rel="stylesheet" href="style.css?v=20261207n">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="app.js?v=20261207n" defer></script>
+  <script src="app.js?v=20261208a" defer></script>
 </head>
 <body>
   <header class="top" id="top">
     <div class="wrap top-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i></span>账本</a>
-      <nav class="app-nav" id="app-nav" aria-label="账本导航" data-active="home">
+      <nav class="app-nav" id="app-nav" aria-label="账本导航" data-active="entry">
         <span class="nav-shell" aria-hidden="true"><canvas class="nav-reflection"></canvas></span>
         <span class="nav-lens" aria-hidden="true"><canvas class="lens-optics"></canvas></span>
-        <a href="#top" data-view="home" title="账本" aria-current="page"><span class="nav-icon nav-icon-book" aria-hidden="true"></span><span class="sr-only">账本</span></a>
-        <a href="#deposit" data-view="entry" title="记账"><span class="nav-icon nav-icon-entry" aria-hidden="true"></span><span class="sr-only">记账</span></a>
+        <a href="#top" data-view="home" title="账本"><span class="nav-icon nav-icon-book" aria-hidden="true"></span><span class="sr-only">账本</span></a>
+        <a href="#deposit" data-view="entry" title="记账" aria-current="page"><span class="nav-icon nav-icon-entry" aria-hidden="true"></span><span class="sr-only">记账</span></a>
         <a href="#compare" data-view="compare" title="对比"><span class="nav-icon nav-icon-compare" aria-hidden="true"></span><span class="sr-only">对比</span></a>
       </nav>
       <label class="appearance" hidden>
@@ -76,7 +76,7 @@
   </header>
 
   <main class="wrap">
-    <div id="home-view">
+    <div id="home-view" hidden>
       <section class="hero" aria-labelledby="main-title">
         <div class="hero-copy">
           <h1 id="main-title" tabindex="-1"><span>账本</span></h1>
@@ -143,7 +143,7 @@
       </div>
     </div>
 
-    <div class="dashboard entry-view" id="entry-view" hidden>
+    <div class="dashboard entry-view" id="entry-view">
       <section class="card deposit" id="deposit" aria-labelledby="deposit-heading">
         <div class="heading"><span class="tile plus-icon" aria-hidden="true">＋</span><h2 id="deposit-heading" tabindex="-1">记一笔</h2></div>
         <form id="deposit-form">
