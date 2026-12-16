@@ -12,7 +12,7 @@
   --focus: #356748;
   --progress-track: #ececef;
   --progress-fill: #62876a;
-  --spending-fill: #97979d;
+  --spending-fill: #cc8a70;
   --nav-surface: linear-gradient(170deg, #ffffff66, #ffffff26 54%, #ffffff54);
   --nav-border: #18181830;
   --nav-selected: linear-gradient(155deg, #ffffffb3, #ffffff2b 51%, #f3f3f380);
@@ -319,15 +319,15 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
   --ink: #f2f2f2;
   --muted: #bdbdbd;
   --green: #a8d5ae;
-  --expense: #c8c8ce;
+  --expense: #ffb59b;
   --edge: #353535;
   --surface: var(--paper);
   --field: var(--paper);
   --field-edge: #606060;
   --focus: #b0dcaa;
   --progress-track: #333;
-  --progress-fill: #e0e0e4;
-  --spending-fill: #93939a;
+  --progress-fill: #96b9ee;
+  --spending-fill: #dd977e;
   --tint: #202020;
   --warm: #2a2419;
   --warm-text: #ebcf94;
@@ -390,17 +390,17 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
   --surface: #222225;
   --field: #29292c;
   --edge: #38383b;
-  --green: #f5f5f7;
+  --green: #aecbfa; --income: #89d7bc;
 }
 :root:not([data-theme="dark"]) {
   --paper: #f1f1f3;
   --surface: #fff;
-  --green: #202124;
+  --green: #345888; --income: #24725a;
   --ink: #1d1d1f;
-  --expense: #535359;
+  --expense: #a64c34;
   --muted: #606066;
   --edge: #dedee1;
-  --progress-fill: #414144;
+  --progress-fill: #6388bc;
   --focus: #55555c;
 }
 :root {
@@ -443,7 +443,7 @@ progress { height: 8px; }
 .entry-types span { min-height: 39px; font-size: 15px; border-radius: 10px; }
 .entry-types input:checked + span { background: var(--surface); box-shadow: 0 2px 6px #12383112; border: none; color: var(--green); }
 
-/* A single amount area, with a quiet graphite backdrop. */
+/* A single amount area, with a quiet blue backdrop. */
 .deposit label[for="amount"], .currency-input, .quick { background: #064c45; color: white; }
 .deposit label[for="amount"] {
   padding: 16px 18px 0;
@@ -512,24 +512,24 @@ progress { height: 8px; }
 
 /* Translucent layers over a fixed, softly lit background. */
 :root {
-  --sky: #e8e8eb;
+  --sky: #e4eaf2;
   --pane: #ffffff65;
   --sheen: #ffffffae;
   --rim: #ffffffef;
   --under: #12121810;
   --float: #ffffffd9;
-  --pool: #363639;
+  --pool: #344d70;
   --edge: #21212620;
   --muted: #55555a;
 }
 :root[data-theme="dark"] {
-  --sky: #111113;
+  --sky: #121720;
   --pane: #222225b0;
   --sheen: #ffffff15;
   --rim: #ffffff54;
   --under: #0005;
   --float: #212124e3;
-  --pool: #303033;
+  --pool: #293c59;
   --edge: #ffffff24;
   --muted: #c4c4ca;
 }
@@ -590,8 +590,8 @@ dialog, .nav-shell {
   background-image: linear-gradient(170deg,#ffffff10,transparent 60%);
   box-shadow: inset 0 1px 1px #ffffffad,inset 0 -1px 1px #ffffff61,0 4px 10px #10101414;
 }
-.primary { background-color: #222225; color: white; }
-[data-theme="dark"] .primary { background-color: #e8e8eb; color: #18181a; }
+.primary { background-color: #40659a; color: white; }
+[data-theme="dark"] .primary { background-color: #b3cefa; color: #172940; }
 .record .icon-button { background: var(--pane); border-radius: 50%; }
 @media (prefers-reduced-motion: no-preference) {
   .entry-types::before { transition: transform .34s cubic-bezier(.22,.8,.27,1.15); }
@@ -603,8 +603,19 @@ dialog, .nav-shell {
   .card, .hero, dialog, .nav-shell { background: var(--surface); }
 }
 
-.hero-art { filter: grayscale(1); }
+.hero-art { filter: saturate(.78); }
 .tip p, .text-button { color: var(--muted); }
 :root[data-theme="dark"] { --ink: #f5f5f7; --progress-track: #38383b; }
 .primary:hover { background-color: var(--ink); }
 .quick button, .primary { box-shadow: inset 0 1px 1px #ffffff32, 0 2px 5px #0001; }
+
+/* Separate transaction amounts from the blue controls. */
+.month-income strong, .comparison-income strong, .record strong:not(.expense) { color: var(--income); }
+.month-income progress, .comparison-income progress { --progress-fill: var(--income); }
+.hero h1 span { color: var(--ink); }
+.brand-mark { background: #405f89; }
+.brand-mark i::after { background: #ffd28c; }
+.deposit form:has([value="deposits"]:checked) { --pool: #305d59; }
+.deposit label[for="amount"], .currency-input, .quick {
+  background-image: linear-gradient(90deg, transparent 30%, #9bc7ff21 100%);
+}
