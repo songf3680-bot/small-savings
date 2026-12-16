@@ -76,4 +76,12 @@ assert.deepEqual(accountSummary({}, accountDeposits, accountExpenses, ["cash", "
 assert.equal(goalSaved(accountDeposits, { known: 1, total: 9800, names: ["bank"] }), 9800);
 assert.equal(goalSaved(accountDeposits, { known: 0, total: 0, names: [] }), 3150);
 
+// 透支仍显示真实余额，但进度不能小于零。
+assert.deepEqual(totals(-30, 100), { saved: -30, remaining: 130, percent: 0 });
+assert.equal(toCents("30"), 3000);
+// 以实际时刻比较带时区的备份时间，不能直接比较字符串。
+const offsetEntry = { account: "bank", amount: 3000, date: checkpoint.day, createdAt: "2026-12-05T08:59:59+08:00" };
+assert.equal(accountBalance(checkpoint, [offsetEntry], [], "bank"), 10000);
+assert.equal(accountBalance(checkpoint, [{ ...offsetEntry, createdAt: "2026-12-05T09:00:01+08:00" }], [], "bank"), 13000);
+
 console.log("金额、储蓄进度、月度收支、账户余额与存入账户检查通过");
