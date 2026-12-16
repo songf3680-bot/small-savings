@@ -36,6 +36,7 @@
         if (!document.hidden) applyAppearance();
       });
       document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("refresh-page").addEventListener("click", () => window.location.reload());
         const choice = document.getElementById("theme-choice");
         choice.value = appearance;
         choice.addEventListener("change", () => {
@@ -64,14 +65,22 @@
         <a href="#deposit" data-view="entry" title="记账"><span class="nav-icon nav-icon-entry" aria-hidden="true"></span><span class="sr-only">记账</span></a>
         <a href="#compare" data-view="compare" title="对比"><span class="nav-icon nav-icon-compare" aria-hidden="true"></span><span class="sr-only">对比</span></a>
       </nav>
-      <label class="appearance" hidden>
-        <span class="appearance-icon" aria-hidden="true"></span>
-        <select id="theme-choice" aria-label="外观" title="外观">
-          <option value="system">跟随系统</option>
-          <option value="light">浅色</option>
-          <option value="dark">纯黑</option>
-        </select>
-      </label>
+      <div style="display: flex; align-items: center">
+        <button type="button" id="refresh-page" class="appearance" aria-label="刷新页面" title="刷新页面"
+                style="padding: 0; border: 0; background: transparent; touch-action: manipulation">
+          <svg class="appearance-icon" viewBox="-8 -8 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10a8.3 8.3 0 1 0 0 5M20 4v6h-6"/>
+          </svg>
+        </button>
+        <label class="appearance" hidden>
+          <span class="appearance-icon" aria-hidden="true"></span>
+          <select id="theme-choice" aria-label="外观" title="外观">
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">纯黑</option>
+          </select>
+        </label>
+      </div>
     </div>
   </header>
 
