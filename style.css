@@ -183,7 +183,6 @@ input { width: 100%; min-width: 0; min-height: 38px; padding: 8px 11px; border: 
 input::placeholder { color: #657467; opacity: 1; }
 .currency-input { display: flex; align-items: center; gap: 9px; padding-inline: 11px; border: 1px solid var(--field-edge); border-radius: 9px; background: var(--field); color: var(--green); }
 .currency-input input { border: 0; padding-inline: 0; background: transparent; }
-.currency-input:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .currency-input input:focus-visible { outline: none; }
 .quick { display: flex; gap: 7px; }
 .quick button { flex: 1; min-height: 34px; border: 1px solid #e2e9dd; border-radius: 8px; background: #f0f4ec; color: #3d5944; font-size: 13px; font-weight: 650; }
@@ -453,11 +452,21 @@ progress { height: 8px; }
   font-weight: 500;
 }
 .currency-input {
+  position: relative;
   padding: 0 18px;
   border: 0;
   border-radius: 0;
   font-size: 25px;
 }
+/* Keep the focus indicator inside the amount row, clear of the label and buttons. */
+.currency-input:focus-within::after {
+  content: "";
+  position: absolute;
+  inset: auto 18px 5px;
+  border-bottom: 2px solid currentColor;
+  pointer-events: none;
+}
+.quick button:focus-visible { outline-color: white; }
 #amount {
   min-width: 0;
   height: 64px;
