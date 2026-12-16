@@ -471,7 +471,7 @@ progress { height: 8px; }
 .quick button { min-height: 38px; border: 0; background: #ffffff1c; color: white; font-size: 15px; }
 .quick button:is(:active,:hover) { background: #ffffff36; }
 .deposit .entry-details { display: block; }
-.deposit :is(.entry-details label,#account-field,#deposit-account-field) {
+.deposit :is(#income-category,.entry-details label,#account-field,#deposit-account-field) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -594,7 +594,7 @@ dialog, .nav-shell {
 [data-theme="dark"] .primary { background-color: #b3cefa; color: #172940; }
 .record .icon-button { background: var(--pane); border-radius: 50%; }
 @media (prefers-reduced-motion: no-preference) {
-  .entry-types::before { transition: transform .34s cubic-bezier(.22,.8,.27,1.15); }
+  .entry-types::before { transition: transform .34s cubic-bezier(.22,.8,.27,1); }
   .quick button, .primary { transition: transform .18s ease; }
   .quick button:active, .primary:active { transform: scale(.96); }
 }
@@ -615,6 +615,12 @@ dialog, .nav-shell {
 .hero h1 span { color: var(--ink); }
 .brand-mark { background: #405f89; }
 .brand-mark i::after { background: #ffd28c; }
+#income-category span { color: var(--ink); font-size: 16px; }
+#setup-account { margin-top: 8px; }
+.entry-types label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) {
+  .deposit label[for="amount"], .currency-input, .quick { transition: background-color .24s ease; }
+}
 .deposit form:has([value="deposits"]:checked) { --pool: #305d59; }
 .deposit label[for="amount"], .currency-input, .quick {
   background-image: linear-gradient(90deg, transparent 30%, #9bc7ff21 100%);
