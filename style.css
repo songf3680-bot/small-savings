@@ -384,25 +384,134 @@ select { min-width: 0; min-height: 38px; padding: 6px 8px; border: 1px solid var
 :where([data-theme="dark"]) .text-button { color: var(--warm-text); }
 :where([data-theme="dark"]) dialog::backdrop { background: #000c; }
 
-/* Glass surfaces share the same scene and bevel. Only the floating controls blur it. */
-.top { background: var(--glass-panel); border-color: var(--glass-edge); box-shadow: inset 0 -1px 0 var(--glass-rim); }
-.hero, dialog {
-  background: var(--glass-panel);
-  border-color: var(--glass-edge);
-  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-rim), 0 5px 18px var(--glass-depth);
+/* Ledger palette and shared surfaces */
+:root[data-theme="dark"] {
+  --paper: #0b1516;
+  --surface: #152425;
+  --field: #1b3030;
+  --edge: #2b4040;
+  --green: #82deca;
 }
-.card {
-  background: var(--glass-card);
-  border-color: var(--edge);
-  box-shadow: 0 5px 18px var(--glass-depth);
+:root:not([data-theme="dark"]) {
+  --paper: #f2f6f5;
+  --surface: #fff;
+  --green: #00695b;
+  --ink: #112f2d;
+  --expense: #bc5037;
+  --muted: #59716f;
+  --edge: #e3ece9;
+  --progress-fill: #159980;
+  --focus: #068774;
 }
-dialog { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-dialog::backdrop { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.subtle, .quick button, .icon-button, .appearance-icon, .entry-types, .currency-input, input:not([type="radio"]), select {
-  background: var(--glass-field);
-  border-color: var(--glass-edge);
-  box-shadow: inset 0 1px 0 var(--glass-rim);
+:root {
+  --soft: color-mix(in srgb, var(--green) 8%, var(--surface));
+  --shadow: 0 6px 24px #103c3308;
 }
-.currency-input input { background: transparent; box-shadow: none; }
-.entry-types input:checked + span { background: var(--glass-field); }
-.primary { background-image: linear-gradient(#ffffff26, transparent 65%); box-shadow: inset 0 1px 0 var(--glass-rim); }
+body { background: var(--paper); font-variant-numeric: tabular-nums; }
+.top { border: 0; background: transparent; }
+.card, dialog, .hero {
+  background: var(--surface);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.hero { background: linear-gradient(115deg,var(--surface),var(--soft)); }
+.hero h1 span, .record strong { color: var(--green); }
+.record strong.expense { color: var(--expense); }
+.primary, .subtle, .appearance-icon { border: none; border-radius: 13px; }
+.subtle, .appearance-icon, .tile, .month-label, .account-balances div:last-child {
+  background: var(--soft);
+  color: var(--green);
+}
+progress { height: 8px; }
+.app-nav { background: var(--surface); box-shadow: 0 4px 24px #052f2921; border-color: var(--edge); }
+.nav-shell, .nav-lens { visibility: hidden; }
+.app-nav a { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); }
+.app-nav a[aria-current] { background: var(--soft); color: var(--green); }
+.app-nav .sr-only {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nav-icon { scale: .82; }
+.entry-view .tile { display: none; }
+.entry-view h2 { font-size: 20px; }
+.deposit form { gap: 0; grid-template-columns: minmax(0,1fr); }
+.entry-types { background: var(--paper); border: 0; border-radius: 13px; padding: 4px; margin-bottom: 14px; }
+.entry-types span { min-height: 39px; font-size: 15px; border-radius: 10px; }
+.entry-types input:checked + span { background: var(--surface); box-shadow: 0 2px 6px #12383112; border: none; color: var(--green); }
+
+/* A single amount area, with a small landscape drawn behind the digits. */
+.deposit label[for="amount"], .currency-input, .quick { background: #064c45; color: white; }
+.deposit label[for="amount"] {
+  padding: 16px 18px 0;
+  border-radius: 16px 16px 0 0;
+  color: #b7e3d9;
+  font-size: 13px;
+  font-weight: 500;
+}
+.currency-input {
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  font-size: 25px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='72'%3E%3Ccircle cx='118' cy='24' r='16' fill='%23ffce79'/%3E%3Cpath fill='%232b8474' d='M0 72Q50 62 83 37T160 43V72'/%3E%3Cpath fill='%23176a60' d='M15 72Q89 66 124 39T160 29V72'/%3E%3Cpath fill='%23064c45' d='M0 72Q111 72 160 48V72'/%3E%3C/svg%3E");
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  background-size: min(42%,180px) auto;
+}
+.currency-input:has(input:not(:placeholder-shown)) { background-image: none; }
+#amount {
+  min-width: 0;
+  height: 64px;
+  font: 600 clamp(28px,8vw,40px) Arial,sans-serif;
+  color: white;
+  background: transparent;
+  caret-color: #ffce79;
+}
+#amount::placeholder { color: white; opacity: 1; }
+.quick { padding: 8px 16px 16px; border-radius: 0 0 16px 16px; margin-bottom: 10px; gap: 10px; }
+.quick button { min-height: 38px; border: 0; background: #ffffff1c; color: white; font-size: 15px; }
+.quick button:is(:active,:hover) { background: #ffffff36; }
+.deposit .entry-details { display: block; }
+.deposit :is(.entry-details label,#account-field,#deposit-account-field) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 51px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.deposit :is(select,#entry-date) {
+  width: auto;
+  max-width: 72%;
+  border: none;
+  background-color: transparent;
+  text-align: right;
+  text-align-last: right;
+  color: var(--ink);
+  padding-right: 0;
+  font-size: 16px;
+}
+#entry-date::-webkit-date-and-time-value { text-align: right; }
+#note { border: none; background: transparent; padding-inline: 0; min-height: 48px; }
+#note::placeholder { color: var(--muted); font-size: 14px; }
+#entry-submit { margin-top: 8px; min-height: 50px; font-size: 16px; }
+#history-filter { background: var(--soft); color: var(--green); border: 0; }
+.record { padding-block: 15px; gap: 6px; }
+.record h3, .record strong { font-size: 16px; }
+.record .icon-button { border: none; }
+.record-meta time { white-space: nowrap; }
+@media (max-width: 620px) {
+  .wrap { width: calc(100% - 28px); }
+  .entry-view { margin-top: 4px; gap: 14px; }
+  .card { padding: 18px 16px; }
+  .app-nav { width: min(360px,calc(100% - 28px)); }
+  .app-nav a { min-height: 46px; }
+  html { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
