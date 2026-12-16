@@ -49,9 +49,9 @@
       }, { once: true });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=slate-2">
+  <link rel="stylesheet" href="style.css?v=entry-4">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="app.js?v=20261208b" defer></script>
+  <script src="app.js?v=entry-4" defer></script>
 </head>
 <body>
   <header class="top" id="top">
@@ -157,7 +157,7 @@
           <div class="quick" aria-label="快速选择金额">
             <button type="button" data-amount="10">¥10</button>
             <button type="button" data-amount="20">¥20</button>
-            <button type="button" data-amount="50">¥50</button>
+            <button type="button" data-amount="30">¥30</button>
           </div>
           <div class="entry-details">
             <label>日期<input type="date" id="entry-date" required></label>
@@ -167,6 +167,7 @@
                 <option>购物</option><option>娱乐</option><option>日用品</option><option>其他</option>
               </select>
             </label>
+            <div id="income-category" hidden>分类<span>收入 / 存入</span></div>
           </div>
           <label id="account-field">付款账户
             <select id="payment-account">
@@ -182,6 +183,7 @@
               <option value="cash" disabled>现金（先设置余额）</option>
             </select>
           </label>
+          <button type="button" class="button subtle" id="setup-account" hidden>设置账户余额</button>
           <label for="note" class="sr-only">备注（选填）</label>
           <input id="note" name="note" maxlength="40" placeholder="备注（选填），例如：早餐">
           <button class="button primary submit" id="entry-submit" type="submit">记下支出</button>
