@@ -14,7 +14,7 @@ function totals(saved, target) {
   return {
     saved,
     remaining: Math.max(0, target - saved),
-    percent: Math.min(100, Math.floor(saved * 100 / target)),
+    percent: Math.max(0, Math.min(100, Math.floor(saved * 100 / target))),
   };
 }
 
@@ -84,7 +84,7 @@ function isEntry(entry) {
 }
 
 function countsTowardBalance(entry, checkpoint) {
-  return entry.date >= checkpoint.day && entry.createdAt > checkpoint.since;
+  return entryDay(entry.date) >= checkpoint.day && Date.parse(entry.createdAt) > Date.parse(checkpoint.since);
 }
 
 function accountBalance(checkpoint, deposits, expenses, account) {
@@ -189,7 +189,13 @@ function enableNavOptics(nav) {
     for (const panel of panels) for (const element of panel.querySelectorAll(targets)) visibility.observe(element);
     queueScene();
   }
-  const changes = new MutationObserver(observeContent);
+  const changes = new MutationObserver(mutations => {
+    // Existing elements stay observed across visibility and text changes.
+    if (mutations.some(change => change.type === "childList" &&
+        [...change.addedNodes, ...change.removedNodes].some(node => node.nodeType === Node.ELEMENT_NODE))) {
+      observeContent();
+    } else queueScene();
+  });
   for (const panel of panels) changes.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
   const appearance = new MutationObserver(queueScene);
   appearance.observe(nav, { attributes: true, attributeFilter: ["data-gesture"] });
@@ -355,6 +361,7 @@ function start() {
   const payment = byId("payment-account");
   const depositAccount = byId("deposit-account");
   const accountsDialog = byId("accounts-dialog");
+  const setupAccount = byId("setup-account");
   const accountIds = Object.keys(accountNames);
   const filter = byId("history-filter");
   const kind = depositForm.elements.kind;
@@ -494,8 +501,7 @@ function start() {
       byId("balance-" + id).textContent = unset ? "未设置" : money(balance);
       if (!unset) known.push(balance);
     }
-    if (payment.selectedOptions[0]?.disabled) payment.value = "";
-    if (depositAccount.selectedOptions[0]?.disabled) depositAccount.value = "";
+    if (setupAccount) setupAccount.hidden = known.length > 0;
     pickAccount(payment);
     pickAccount(depositAccount);
     byId("balance-total-label").textContent = known.length === 1 ? "已设账户合计" : "余额合计";
@@ -632,7 +638,9 @@ function start() {
   }
 
   function pickAccount(select) {
-    if (select.value || select.dataset.chosen === "1") return;
+    if (select.dataset.chosen && select.value && !select.selectedOptions[0]?.disabled) return;
+    delete select.dataset.chosen;
+    select.value = "";
     for (const option of select.options) {
       if (option.value && !option.disabled) {
         select.value = option.value;
@@ -645,6 +653,8 @@ function start() {
     const expense = kind.value === "expenses";
     byId("category-field").hidden = !expense;
     category.disabled = !expense;
+    const incomeCategory = byId("income-category");
+    if (incomeCategory) incomeCategory.hidden = expense;
     byId("account-field").hidden = !expense;
     payment.disabled = !expense;
     byId("deposit-account-field").hidden = expense;
@@ -656,12 +666,25 @@ function start() {
     showMessage(feedback);
   }
 
-  entryDate.value = localDay(new Date());
+  let today = localDay(new Date());
+  entryDate.value = today;
+  function syncDay() {
+    const current = localDay(new Date());
+    if (current === today) return;
+    if (entryDate.value === today) entryDate.value = current;
+    today = current;
+    renderMonth();
+  }
+  window.addEventListener("focus", syncDay);
+  window.setInterval(syncDay, 60000);
   filter.addEventListener("change", renderRecords);
   amount.addEventListener("input", () => showMessage(feedback));
   for (const input of kind) input.addEventListener("change", updateEntryType);
   for (const select of [payment, depositAccount]) {
-    select.addEventListener("change", () => { select.dataset.chosen = "1"; });
+    select.addEventListener("change", () => {
+      select.dataset.chosen = "1";
+      showMessage(byId("deposit-error"));
+    });
   }
   document.querySelector(".hero a").addEventListener("click", () => {
     kind.value = "expenses";
@@ -671,7 +694,7 @@ function start() {
   for (const button of document.querySelectorAll("[data-amount]")) {
     button.addEventListener("click", () => {
       amount.value = button.dataset.amount;
-      amount.focus();
+      if (!window.matchMedia("(pointer: coarse)").matches) amount.focus();
       showMessage(byId("deposit-error"));
       showMessage(feedback);
     });
@@ -687,6 +710,7 @@ function start() {
       amount.focus();
       return;
     }
+    syncDay();
     if (!isCalendarDay(entryDate.value)) {
       showMessage(error, "请选择有效的日期。");
       entryDate.focus();
@@ -698,7 +722,7 @@ function start() {
     if (!account) {
       showMessage(error, accountIds.some(id => data.accounts[id])
         ? "先选一下" + (expense ? "付款" : "存入") + "账户。"
-        : "先点「更新余额」登记现金或银行卡，再记账。");
+        : "请先设置银行卡或现金余额，余额为 0 也可以。");
       return;
     }
     const entry = { amount: cents, note: note.value.trim(), date: entryDate.value, createdAt: new Date().toISOString(), account };
@@ -709,6 +733,7 @@ function start() {
     const message = (expense ? "已记下支出 " : "已存入 ") + money(cents) + destination + (previous ? "（早于余额更新）" : "");
     if (apply(() => {
       const current = load();
+      if (!current.accounts[account]) throw new Error("Account no longer available");
       return { ...current, [group]: [entry, ...current[group]] };
     }, error, message)) {
       showMessage(feedback, message);
@@ -718,10 +743,11 @@ function start() {
       }
       amount.value = "";
       note.value = "";
-      amount.focus();
+      if (!window.matchMedia("(pointer: coarse)").matches) amount.focus();
     }
   });
 
+  setupAccount?.addEventListener("click", () => byId("edit-accounts").click());
   byId("edit-accounts").addEventListener("click", () => {
     for (const id of accountIds) {
       const input = byId("current-" + id);
@@ -731,7 +757,7 @@ function start() {
     }
     showMessage(byId("accounts-error"));
     accountsDialog.showModal();
-    byId("current-cash").focus();
+    byId("current-bank").focus();
   });
 
   byId("close-accounts").addEventListener("click", () => accountsDialog.close());
@@ -760,6 +786,7 @@ function start() {
       const current = load();
       return { ...current, accounts: { ...current.accounts, ...updates } };
     }, error, "账户余额已更新")) {
+      showMessage(byId("deposit-error"));
       accountsDialog.close();
     }
   });
@@ -851,11 +878,12 @@ function start() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
+    syncDay();
     resumeHome();
-    renderMonth();
+    refresh();
   });
   window.addEventListener("pageshow", event => {
-    if (event.persisted) resumeHome();
+    if (event.persisted) { syncDay(); resumeHome(); refresh(); }
   });
   window.addEventListener("hashchange", () => showView(true));
   enableNavGesture(nav, viewLinks);
