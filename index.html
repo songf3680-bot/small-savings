@@ -50,10 +50,10 @@
       }, { once: true });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=receipt-1">
+  <link rel="stylesheet" href="style.css?v=receipt-2">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
   <script src="receipt.js?v=1" defer></script>
-  <script src="app.js?v=receipt-1" defer></script>
+  <script src="app.js?v=receipt-2" defer></script>
 </head>
 <body>
   <header class="top" id="top">
@@ -292,7 +292,7 @@
 
   <dialog id="receipt-dialog" aria-labelledby="receipt-heading">
     <div class="card-head">
-      <h2 id="receipt-heading">拍小票记支出</h2>
+      <h2 id="receipt-heading" tabindex="-1" autofocus>拍小票记支出</h2>
       <button type="button" class="icon-button" id="receipt-close" aria-label="关闭">×</button>
     </div>
     <p>拍清实付金额和日期。识别工具需联网加载，照片在本机处理，不存入账本。</p>
@@ -315,7 +315,7 @@
   </dialog>
   <dialog id="goal-dialog" aria-labelledby="dialog-title">
     <form id="goal-form">
-      <div class="card-head"><h2 id="dialog-title">编辑储蓄目标</h2><button class="icon-button" type="button" id="close-dialog" aria-label="关闭">×</button></div>
+      <div class="card-head"><h2 id="dialog-title" tabindex="-1" autofocus>编辑储蓄目标</h2><button class="icon-button" type="button" id="close-dialog" aria-label="关闭">×</button></div>
       <label for="name">目标名称</label>
       <input name="name" id="name" maxlength="24" required>
       <label for="goal-amount">目标金额（元）</label>
@@ -326,7 +326,7 @@
   </dialog>
   <dialog id="accounts-dialog" aria-labelledby="accounts-dialog-title">
     <form id="accounts-form">
-      <div class="card-head"><h2 id="accounts-dialog-title">更新当前余额</h2><button class="icon-button" id="close-accounts" type="button" aria-label="关闭">×</button></div>
+      <div class="card-head"><h2 id="accounts-dialog-title" tabindex="-1" autofocus>更新当前余额</h2><button class="icon-button" id="close-accounts" type="button" aria-label="关闭">×</button></div>
       <p class="account-help">填写你现在手上的金额。只更新一项时，另一项留空就行。</p>
       <label for="current-cash">现金（元）</label>
       <input id="current-cash" type="text" inputmode="decimal" pattern="[0-9]{1,7}(\.[0-9]{1,2})?" title="请输入非负金额，最多两位小数" placeholder="输入当前余额">

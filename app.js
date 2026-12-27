@@ -757,7 +757,7 @@ function start() {
     }
     showMessage(byId("accounts-error"));
     accountsDialog.showModal();
-    byId("current-bank").focus();
+    if (!window.matchMedia("(pointer: coarse)").matches) byId("current-bank").focus();
   });
 
   byId("close-accounts").addEventListener("click", () => accountsDialog.close());
@@ -796,7 +796,7 @@ function start() {
     target.value = (data.target / 100).toFixed(2);
     showMessage(byId("goal-error"));
     dialog.showModal();
-    name.select();
+    if (!window.matchMedia("(pointer: coarse)").matches) name.select();
   });
 
   byId("close-dialog").addEventListener("click", () => dialog.close());

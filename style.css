@@ -42,7 +42,7 @@ button, input { font: inherit; }
 button { cursor: pointer; color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-:where(#main-title, #deposit-heading, .view-title):focus { outline: none; }
+:where(#main-title, #deposit-heading, .view-title, dialog h2[autofocus]):focus { outline: none; }
 .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
 .top { border-bottom: 1px solid #e8e9df; }
 .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 69px; }
