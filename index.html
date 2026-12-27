@@ -50,9 +50,10 @@
       }, { once: true });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=entry-5">
+  <link rel="stylesheet" href="style.css?v=receipt-1">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="app.js?v=entry-4" defer></script>
+  <script src="receipt.js?v=1" defer></script>
+  <script src="app.js?v=receipt-1" defer></script>
 </head>
 <body>
   <header class="top" id="top">
@@ -154,7 +155,12 @@
 
     <div class="dashboard entry-view" id="entry-view" hidden>
       <section class="card deposit" id="deposit" aria-labelledby="deposit-heading">
-        <div class="heading"><span class="tile plus-icon" aria-hidden="true">＋</span><h2 id="deposit-heading" tabindex="-1">记一笔</h2></div>
+        <div class="heading"><span class="tile plus-icon" aria-hidden="true">＋</span><h2 id="deposit-heading" tabindex="-1">记一笔</h2>
+          <button id="scan-receipt" class="button subtle" type="button" aria-haspopup="dialog">
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
+            拍小票
+          </button>
+        </div>
         <form id="deposit-form">
           <fieldset class="entry-types">
             <legend class="sr-only">记账类型</legend>
@@ -284,6 +290,29 @@
     </table>
   </template>
 
+  <dialog id="receipt-dialog" aria-labelledby="receipt-heading">
+    <div class="card-head">
+      <h2 id="receipt-heading">拍小票记支出</h2>
+      <button type="button" class="icon-button" id="receipt-close" aria-label="关闭">×</button>
+    </div>
+    <p>拍清实付金额和日期。识别工具需联网加载，照片在本机处理，不存入账本。</p>
+    <div class="receipt-actions">
+      <button class="button subtle" id="receipt-camera" type="button">拍照</button>
+      <button class="button subtle" id="receipt-album" type="button">从相册选</button>
+    </div>
+    <input type="file" hidden id="receipt-photo" accept="image/*" capture="environment">
+    <input type="file" hidden id="receipt-file" accept="image/*">
+    <img hidden id="receipt-preview" alt="所选小票预览">
+    <p role="status" id="receipt-status"></p>
+    <form hidden id="receipt-review">
+      <label for="receipt-total">实付金额（元）</label>
+      <input id="receipt-total" inputmode="decimal" required placeholder="请核对或输入金额">
+      <label for="receipt-date">消费日期</label>
+      <input type="date" id="receipt-date" required>
+      <p>核对后将替换记账页的金额和日期。选择分类和付款账户后，再点「记下支出」。</p>
+      <button class="button primary" type="submit">填入支出</button>
+    </form>
+  </dialog>
   <dialog id="goal-dialog" aria-labelledby="dialog-title">
     <form id="goal-form">
       <div class="card-head"><h2 id="dialog-title">编辑储蓄目标</h2><button class="icon-button" type="button" id="close-dialog" aria-label="关闭">×</button></div>

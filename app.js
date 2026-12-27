@@ -408,7 +408,7 @@ function start() {
   }
 
   function resumeHome() {
-    if (homeScreenApp && nav.dataset.active !== "home" && !accountsDialog.open && !dialog.open) openHome();
+    if (homeScreenApp && nav.dataset.active !== "home" && !byId("receipt-dialog")?.open && !accountsDialog.open && !dialog.open) openHome();
   }
 
   function load() {
@@ -887,6 +887,17 @@ function start() {
   });
   window.addEventListener("hashchange", () => showView(true));
   enableNavGesture(nav, viewLinks);
+  if (typeof setupReceipt === "function") {
+    setupReceipt((total, day) => {
+      kind.value = "expenses";
+      updateEntryType();
+      amount.value = total;
+      entryDate.value = day;
+      showMessage(feedback, "已填入小票，请核对后记下支出。");
+    });
+  } else {
+    byId("scan-receipt")?.setAttribute("hidden", "");
+  }
   openHome();
   updateEntryType();
   refresh();
