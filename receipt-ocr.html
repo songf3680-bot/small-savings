@@ -4,23 +4,30 @@
 <title>小票文字识别</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
-  window.addEventListener("message", async event => {
-    if (event.source !== parent || !(event.data instanceof Blob)) return;
-    let worker;
+  async function prepare() {
+    const cdn = "https://cdn.jsdelivr.net/npm/";
+    const failed = () => parent.postMessage({ error: true }, "*");
     try {
-      const cdn = "https://cdn.jsdelivr.net/npm/";
-      worker = await Tesseract.createWorker(["chi_sim", "eng"], 1, {
+      const worker = await Tesseract.createWorker(["chi_sim", "eng"], 1, {
         workerPath: cdn + "tesseract.js@6.0.1/dist/worker.min.js",
         corePath: cdn + "tesseract.js-core@6.0.0",
-        cacheMethod: "none"
+        cacheMethod: "none",
+        errorHandler: failed
       });
-      const { data } = await worker.recognize(event.data);
-      parent.postMessage({ text: data.text }, "*");
+      window.addEventListener("message", async event => {
+        if (event.source !== parent || !(event.data instanceof Blob)) return;
+        try {
+          const { data } = await worker.recognize(event.data);
+          parent.postMessage({ text: data.text }, "*");
+        } catch {
+          failed();
+        }
+      });
+      parent.postMessage({ ready: true }, "*");
     } catch {
-      parent.postMessage({ error: true }, "*");
-    } finally {
-      worker?.terminate();
+      failed();
     }
-  }, { once: true });
+  }
+  prepare();
 </script>
 </html>

@@ -52,7 +52,7 @@
   </script>
   <link rel="stylesheet" href="style.css?v=receipt-2">
   <link rel="preload" href="savings-jar.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="receipt.js?v=1" defer></script>
+  <script src="receipt.js?v=2" defer></script>
   <script src="app.js?v=receipt-2" defer></script>
 </head>
 <body>
@@ -304,6 +304,7 @@
     <input type="file" hidden id="receipt-file" accept="image/*">
     <img hidden id="receipt-preview" alt="所选小票预览">
     <p role="status" id="receipt-status"></p>
+    <button hidden class="button subtle" id="receipt-manual" type="button">跳过识别，手动填写</button>
     <form hidden id="receipt-review">
       <label for="receipt-total">实付金额（元）</label>
       <input id="receipt-total" inputmode="decimal" required placeholder="请核对或输入金额">

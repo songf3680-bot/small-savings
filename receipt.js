@@ -48,18 +48,51 @@ function setupReceipt(fillExpense) {
   const status = get("receipt-status");
   const total = get("receipt-total");
   const date = get("receipt-date");
+  const manual = get("receipt-manual");
   let job = 0;
-  let frame, timeout, url;
+  let frame, timeout, idle, url, pending;
+  let ready = false;
+  let recognizing = false;
 
-  function stop() {
-    clearTimeout(timeout);
+  function dispose() {
+    clearTimeout(idle);
     frame?.remove();
     frame = null;
+    pending = null;
+    ready = false;
+    recognizing = false;
+  }
+
+  // Warm up while the user takes a photo. Keep the sandbox isolated from the ledger.
+  function prepare() {
+    clearTimeout(idle);
+    if (frame) return;
+    frame = document.createElement("iframe");
+    frame.hidden = true;
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.src = "receipt-ocr.html?v=2";
+    document.body.append(frame);
+  }
+
+  function recognize() {
+    if (!pending || !ready) return;
+    status.textContent = "正在识别金额和日期…";
+    recognizing = true;
+    frame.contentWindow.postMessage(pending, "*");
+    pending = null;
+  }
+
+  function cancelScan() {
+    job++;
+    clearTimeout(timeout);
+    manual.hidden = true;
+    pending = null;
+    // Never let an old response fill a newer receipt.
+    if (recognizing) dispose();
   }
 
   function clearPhoto() {
-    job++;
-    stop();
+    cancelScan();
     preview.hidden = review.hidden = true;
     preview.removeAttribute("src");
     if (url) URL.revokeObjectURL(url);
@@ -70,7 +103,7 @@ function setupReceipt(fillExpense) {
   }
 
   function display(text, error) {
-    stop();
+    cancelScan();
     const result = parseReceipt(text, { toCents, isCalendarDay });
     total.value = result.amount;
     date.value = result.date || get("entry-date").value || localDay(new Date());
@@ -86,53 +119,70 @@ function setupReceipt(fillExpense) {
       status.textContent = "请选择 20 MB 以内的小票照片。";
       return;
     }
+    prepare();
+    manual.hidden = false;
+    timeout = setTimeout(() => {
+      dispose();
+      display("", "识别超时，请手动填写或重试。");
+    }, 30000);
     status.textContent = "正在读取照片…";
     try {
       url = URL.createObjectURL(file);
       preview.src = url;
+      const photo = url;
       await preview.decode();
+      // Keep the preview available even if the user skipped OCR during decoding.
+      if (url === photo) preview.hidden = false;
       if (job !== current) return;
-      preview.hidden = false;
-      status.textContent = "正在加载识别工具并读取小票，请稍候…";
+      status.textContent = ready ? "正在处理照片…" : "正在准备识别工具…";
       const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 2000 / Math.max(preview.naturalWidth, preview.naturalHeight));
-      canvas.width = Math.max(1, Math.round(preview.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(preview.naturalHeight * scale));
+      // Limit work on large camera photos without shrinking long, narrow receipts twice.
+      const { naturalWidth: w, naturalHeight: h } = preview;
+      const scale = Math.min(1, 960 / Math.min(w, h), 2000 / Math.max(w, h));
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "white";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(preview, 0, 0, canvas.width, canvas.height);
-      const image = await new Promise(resolve => canvas.toBlob(resolve));
+      const image = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
       canvas.width = 0;
       if (job !== current) return;
       if (!image) throw new Error("Image conversion failed");
-      // The OCR frame has no access to the ledger's DOM or local storage.
-      frame = document.createElement("iframe");
-      frame.hidden = true;
-      frame.setAttribute("sandbox", "allow-scripts");
-      frame.src = "receipt-ocr.html?v=1";
-      frame.onload = () => {
-        if (current === job && frame) frame.contentWindow.postMessage(image, "*");
-      };
-      timeout = setTimeout(() => display("", "识别超时，请手动填写或重试。"), 60000);
-      document.body.append(frame);
+      pending = image;
+      recognize();
     } catch {
       if (current === job) display("", "照片读取失败，请重拍或手动填写。");
     }
   }
 
   window.addEventListener("message", event => {
-    if (!frame || event.source !== frame.contentWindow || !dialog.open) return;
-    if (typeof event.data?.text === "string") display(event.data.text);
-    else if (event.data?.error) display("", "识别失败，请检查网络或手动填写。");
+    if (!frame || event.source !== frame.contentWindow) return;
+    if (event.data?.error) {
+      dispose();
+      if (!manual.hidden) display("", "识别失败，请检查网络或手动填写。");
+    } else if (event.data?.ready) {
+      ready = true;
+      recognize();
+    } else if (recognizing && typeof event.data?.text === "string") {
+      recognizing = false;
+      display(event.data.text);
+    }
   });
 
+  manual.onclick = () => display("", "请对照小票填写金额。");
   get("scan-receipt").onclick = () => {
     clearPhoto();
     dialog.showModal();
+    prepare();
   };
   get("receipt-close").onclick = () => dialog.close();
-  dialog.addEventListener("close", clearPhoto);
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    clearPhoto();
+    if (ready) idle = setTimeout(dispose, 90000);
+    else dispose();
+  });
   for (const [button, input] of [["camera", "photo"], ["album", "file"]]) {
     const picker = get("receipt-" + input);
     get("receipt-" + button).onclick = () => picker.click();
