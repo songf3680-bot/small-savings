@@ -83,8 +83,14 @@ function isEntry(entry) {
     (isCalendarDay(entry.date) || (entry.date.includes("T") && Number.isFinite(Date.parse(entry.date))));
 }
 
+function entryTime(entry) {
+  const time = Date.parse(entry.createdAt ?? (entry.date.includes("T") ? entry.date : ""));
+  return Number.isFinite(time) ? time : 0;
+}
+
 function countsTowardBalance(entry, checkpoint) {
-  return entryDay(entry.date) >= checkpoint.day && Date.parse(entry.createdAt) > Date.parse(checkpoint.since);
+  const created = entryTime(entry);
+  return entryDay(entry.date) >= checkpoint.day && created > 0 && created > Date.parse(checkpoint.since);
 }
 
 function accountBalance(checkpoint, deposits, expenses, account) {
@@ -337,7 +343,7 @@ function enableNavGesture(nav, links) {
 }
 
 if (typeof module !== "undefined") module.exports = {
-  toCents, totals, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved,
+  toCents, totals, isCalendarDay, localDay, entryTime, accountBalance, accountSummary, goalSaved,
   spendingForPeriod, cashFlowForPeriod, comparisonPeriods,
 };
 if (typeof document !== "undefined") start();
@@ -418,7 +424,7 @@ function start() {
 
   function validateLedger(value) {
     const { deposits, expenses = [], accounts = {} } = value ?? {};
-    if (typeof value?.name !== "string" || !Number.isInteger(value.target) ||
+    if (typeof value?.name !== "string" || !value.name.trim() || !Number.isInteger(value.target) ||
         value.target < 1 || value.target > maxCents || !Array.isArray(deposits) || !deposits.every(entry =>
           isEntry(entry) && (entry.account === undefined || Object.hasOwn(accountNames, entry.account))) ||
         !Array.isArray(expenses) || !expenses.every(entry =>
@@ -430,7 +436,7 @@ function start() {
           isCalendarDay(checkpoint.day) && typeof checkpoint.since === "string" && Number.isFinite(Date.parse(checkpoint.since)))) {
       throw new Error("Invalid ledger data");
     }
-    return { ...value, expenses, accounts };
+    return { ...value, name: value.name.trim(), expenses, accounts };
   }
 
   function refresh() {
@@ -596,6 +602,7 @@ function start() {
       group, entry, day: entryDay(entry.date),
     })));
     entries.sort((a, b) => b.day.localeCompare(a.day) ||
+      (entryTime(b.entry) - entryTime(a.entry)) ||
       (b.entry.createdAt ?? b.entry.date).localeCompare(a.entry.createdAt ?? a.entry.date));
     byId("record-count").textContent = "共 " + entries.length + " 笔";
     byId("empty").hidden = entries.length > 0;
@@ -743,6 +750,7 @@ function start() {
       }
       amount.value = "";
       note.value = "";
+      entryDate.value = today;
       if (!window.matchMedia("(pointer: coarse)").matches) amount.focus();
     }
   });
@@ -898,7 +906,9 @@ function start() {
   } else {
     byId("scan-receipt")?.setAttribute("hidden", "");
   }
-  openHome();
+  const reloaded = performance.getEntriesByType?.("navigation")[0]?.type === "reload";
+  if (homeScreenApp && !reloaded) openHome();
+  else showView();
   updateEntryType();
   refresh();
 }

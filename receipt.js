@@ -17,17 +17,17 @@ function parseReceipt(text, validators) {
       if (isCalendarDay(value)) date = value;
     }
     if (/^(?:退款|退货|refund)|退款金额/i.test(compact)) return { amount: "", date };
-    const label = compact.match(/实付(?:金额|款)?|实际支付(?:金额)?|支付金额|amountpaid|grandtotal|合计(?:金额)?|总计|应付(?:金额)?|总金额|amountdue|total/i);
-    if (!label || /小计|优惠合计|节省|折扣合计|数量合计|积分合计|subtotal/i.test(compact)) continue;
-    const rank = /实付|实际支付|支付金额|amountpaid/i.test(label[0]) ? 2 : 1;
+    const label = compact.match(/实付(?:金额|款)?|实际(?:支付|付款)(?:金额)?|支付金额|amountpaid|grandtotal|合计(?:金额)?|总计|应付(?:金额)?|应收(?:金额)?|消费金额|总金额|amountdue|total/i);
+    if (!label || /小计|优惠合计|节省|折扣合计|数量合计|总计件数|合计件数|合计数量|总计数量|积分合计|凭证号|单号|流水号|subtotal|total(?:items|qty|quantity|count|pieces)/i.test(compact)) continue;
+    const rank = /实付|实际(?:支付|付款)|支付金额|amountpaid/i.test(label[0]) ? 2 : 1;
     if (rank < priority) continue;
     if (rank > priority) {
       amounts.clear();
       priority = rank;
     }
-    let tail = compact.slice(label.index + label[0].length).replace(/^(?:\(元\))?[:=]?/, "");
+    let tail = compact.slice(label.index + label[0].length).replace(/^(?:\((?:元|人民币|CNY|RMB|[¥￥])\))?[:=]?/i, "");
     if (!tail) tail = joinWords(lines[i + 1] || "");
-    const price = tail.match(/^(?:人民币|CNY|RMB)?[¥￥]?(\d{1,3}(?:,\d{3})+|\d{1,7})(\.\d{1,2})?元?$/i);
+    const price = tail.match(/^(?:人民币|CNY|RMB)?[¥￥]?(\d{1,3}(?:,\d{3})+|\d{1,7})(\.\d{1,2})?元?(?:\([^0-9)]+\))?$/i);
     const cents = price && toCents(price[1].replace(/,/g, "") + (price[2] || ""));
     amounts.add(cents ? (cents / 100).toFixed(2) : "");
   }
@@ -70,7 +70,7 @@ function setupReceipt(fillExpense) {
     frame = document.createElement("iframe");
     frame.hidden = true;
     frame.setAttribute("sandbox", "allow-scripts");
-    frame.src = "receipt-ocr.html?v=2";
+    frame.src = "receipt-ocr.html?v=3";
     document.body.append(frame);
   }
 
@@ -110,6 +110,7 @@ function setupReceipt(fillExpense) {
     status.textContent = (error || (result.amount ? "已识别金额，请核对。" : "未找到明确的实付金额，请手动填写。")) +
       (result.date ? "" : " 日期沿用记账页，请核对。");
     review.hidden = false;
+    review.scrollIntoView({ block: "nearest" });
   }
 
   async function scan(file) {
@@ -124,7 +125,7 @@ function setupReceipt(fillExpense) {
     timeout = setTimeout(() => {
       dispose();
       display("", "识别超时，请手动填写或重试。");
-    }, 30000);
+    }, 45000);
     status.textContent = "正在读取照片…";
     try {
       url = URL.createObjectURL(file);
@@ -180,7 +181,7 @@ function setupReceipt(fillExpense) {
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     clearPhoto();
-    if (ready) idle = setTimeout(dispose, 90000);
+    if (ready) idle = setTimeout(dispose, 300000);
     else dispose();
   });
   for (const [button, input] of [["camera", "photo"], ["album", "file"]]) {

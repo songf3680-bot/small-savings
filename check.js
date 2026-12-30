@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { toCents, totals, spendingForPeriod, cashFlowForPeriod, isCalendarDay, localDay, accountBalance, accountSummary, goalSaved, comparisonPeriods } = require("./app.js");
+const { toCents, totals, spendingForPeriod, cashFlowForPeriod, isCalendarDay, localDay, entryTime, accountBalance, accountSummary, goalSaved, comparisonPeriods } = require("./app.js");
 
 assert.deepEqual(["0", "0.01", "10.2", "01.09", "9999999.99", "1e3", "-3", "4.005", "10000000"]
   .map(toCents), [null, 1, 1020, 109, 999999999, null, null, null, null]);
@@ -83,6 +83,9 @@ assert.equal(toCents("30"), 3000);
 const offsetEntry = { account: "bank", amount: 3000, date: checkpoint.day, createdAt: "2026-12-05T08:59:59+08:00" };
 assert.equal(accountBalance(checkpoint, [offsetEntry], [], "bank"), 10000);
 assert.equal(accountBalance(checkpoint, [{ ...offsetEntry, createdAt: "2026-12-05T09:00:01+08:00" }], [], "bank"), 13000);
+assert.ok(entryTime({ date: "2026-12-05", createdAt: "2026-12-05T01:05:00.000Z" }) >
+  entryTime({ date: "2026-12-05", createdAt: "2026-12-05T09:00:01+08:00" }));
+assert.equal(accountBalance(checkpoint, [{ account: "bank", amount: 2500, date: "2026-12-05T02:00:00.000Z" }], [], "bank"), 12500);
 
 console.log("金额、储蓄进度、月度收支、账户余额与存入账户检查通过");
 
@@ -93,9 +96,17 @@ assert.deepEqual(parseReceipt("日期 2026年3月9日\n合计 40.00\n优惠 5\n�
 assert.deepEqual(parseReceipt("2025/02/29\nTOTAL\n1,234.50"), { amount: "1234.50", date: "" });
 assert.equal(parseReceipt("实付: 9元\n总计 25.00").amount, "9.00");
 assert.equal(parseReceipt("应付（元）：0.01").amount, "0.01");
+assert.equal(parseReceipt("合计: 35.00元\n优惠: 5.00元\n实际付款: 30.00元").amount, "30.00");
+assert.equal(parseReceipt("合计: 35.00\n总计件数: 3").amount, "35.00");
+assert.equal(parseReceipt("Total: 35.00\nTotal items: 3").amount, "35.00");
+assert.equal(parseReceipt("实付：￥35.00\n实付凭证号：123456").amount, "35.00");
+assert.equal(parseReceipt("合计: ¥35.00 (微信支付)").amount, "35.00");
+assert.equal(parseReceipt("实付金额(RMB): 35.00").amount, "35.00");
+assert.equal(parseReceipt("消费金额: 35.00").amount, "35.00");
+assert.equal(parseReceipt("应收金额: 35.00").amount, "35.00");
 for (const receipt of [
   "", "Subtotal 34.20", "实收 100\n找零 10", "优惠合计 10.50", "订单号 123456",
   "合计 1.00\n合计 2.00", "实付 0.00\n应付 10", "实付 -5.00", "退款\n合计 10.00",
-  "实付 1.345", "合计 2 36.00", "总计 10000000", "实付 1,23.00",
+  "实付 1.345", "合计 2 36.00", "总计 10000000", "实付 1,23.00", "实付金额: 35.00(2件)",
 ]) assert.equal(parseReceipt(receipt).amount, "", receipt);
 console.log("小票金额与日期检查通过");

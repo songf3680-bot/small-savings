@@ -8,9 +8,11 @@
     const cdn = "https://cdn.jsdelivr.net/npm/";
     const failed = () => parent.postMessage({ error: true }, "*");
     try {
+      // shortcut: sandboxed opaque origin blocks IndexedDB; fast tessdata relies on HTTP cache
       const worker = await Tesseract.createWorker(["chi_sim", "eng"], 1, {
         workerPath: cdn + "tesseract.js@6.0.1/dist/worker.min.js",
         corePath: cdn + "tesseract.js-core@6.0.0",
+        langPath: "https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0_fast",
         cacheMethod: "none",
         errorHandler: failed
       });
